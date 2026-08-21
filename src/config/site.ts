@@ -5,7 +5,7 @@ export type SiteConfig = typeof siteConfig;
 interface navItemProp {
   title: string;
   href?: string;
-  desciption?: string;
+  description?: string;
 }
 
 export interface NavItem extends navItemProp {
@@ -16,7 +16,7 @@ export type MainNavItem = NavItem;
 
 export const siteConfig = {
   title: "sneekshop",
-  description: "",
+  description: "Multi-vendor marketplace for clothing, sneakers, and accessories",
   mainNav: [
     {
       title: "shop",
@@ -24,19 +24,19 @@ export const siteConfig = {
         {
           title: "Products",
           href: "/products",
-          desciption: "",
+          description: "Browse all products",
           items: [],
         },
         {
           title: "Collections",
           href: "/collections",
-          desciption: "",
+          description: "Curated collections",
           items: [],
         },
         {
           title: "Sales",
-          href: "/slales",
-          desciption: "",
+          href: "/sales",
+          description: "Current deals",
           items: [],
         },
       ],

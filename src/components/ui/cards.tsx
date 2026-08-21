@@ -3,8 +3,8 @@ import React from "react";
 import Button from "./button";
 import classNames from "classnames";
 import { ShoppingBasket } from "lucide-react";
-import {Prisma } from "@prisma/client";
-import { addToCard } from "@/app/_actions/cart";
+import { Prisma } from "@prisma/client";
+import { addToCart } from "@/app/_actions/cart";
 import Image from "next/image";
 import Badge from "./badge";
 
@@ -21,12 +21,19 @@ type Props = {
 };
 
 const Cards = ({ className, item }: Props) => {
-  if(item === undefined) return
-  const imageUrl = JSON.parse(item.images as string) as {
-    id: string;
-    name: string;
-    url: string;
-  }[];
+  if (item === undefined) return null;
+
+  const imageUrl = (() => {
+    try {
+      return JSON.parse(item.images as string) as {
+        id: string;
+        name: string;
+        url: string;
+      }[];
+    } catch {
+      return [];
+    }
+  })();
 
   return (
     <div
@@ -37,7 +44,7 @@ const Cards = ({ className, item }: Props) => {
         {imageUrl[0]?.url ? (
           <Image
             src={imageUrl[0].url}
-            alt=""
+            alt={item.title || "Product"}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="absolute inset-0 h-full w-full object-cover"
@@ -45,15 +52,15 @@ const Cards = ({ className, item }: Props) => {
         ) : null}
         <Button
           className="bg-red-600 absolute bottom-4 right-4 rounded-md"
-          onclick={() => addToCard({ id: item.id, quantity: 1 })}
+          onClick={() => addToCart({ id: item.id, quantity: 1 })}
         >
           <ShoppingBasket />
         </Button>
       </div>
       <div className="flex items-center pt-4 cursor-pointer">
         <div className="text-[.9rem]">
-          <p className="">{item?.title}</p>
-          <span className="">${item?.price}</span>
+          <p>{item?.title}</p>
+          <span>${item?.price}</span>
         </div>
       </div>
     </div>

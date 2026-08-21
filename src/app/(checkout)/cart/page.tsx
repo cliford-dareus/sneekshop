@@ -5,6 +5,7 @@ import Button from "@/components/ui/button";
 import { getCart } from "@/app/_actions/cart";
 import CartSummary from "@/components/checkout/cart-summary";
 import CartLineItems from "@/components/checkout/cardLineItems";
+
 type Props = {};
 
 const Cart = async ({}: Props) => {
@@ -20,7 +21,7 @@ const Cart = async ({}: Props) => {
         {cartItemsDetails.length ? (
           <div className="flex-1 py-4 border rounded-md border-slate-800 shadow-md">
             {uniqueSellerId.map((sellerId, i) => (
-              <div key={i} className="p-4 rounded-md text-white">
+              <div key={sellerId} className="p-4 rounded-md text-white">
                 <CartLineItems
                   cartItems={cartItems}
                   products={
@@ -45,7 +46,7 @@ const Cart = async ({}: Props) => {
                     </span>
                   </>
                   <Button className="ml-auto">
-                    <Link href={`http://localhost:3000/checkout/${sellerId}`}>Checkout</Link>
+                    <Link href={`/checkout/${sellerId}`}>Checkout</Link>
                   </Button>
                 </div>
               </div>
@@ -57,11 +58,10 @@ const Cart = async ({}: Props) => {
           </div>
         )}
 
-        {cartItems.length && (
+        {cartItems.length > 0 && (
           <aside className="p-4 w-[300px] lg:w-[400px] bg-slate-800 rounded-md">
             <Button className="bg-red-600 w-full rounded-full flex justify-center items-center">
-              <Link href="/"></Link>
-              Proceed To Checkout
+              <Link href="/">Proceed To Checkout</Link>
             </Button>
 
             <h4 className="mt-4 font-koulen">Price Details</h4>
@@ -69,7 +69,6 @@ const Cart = async ({}: Props) => {
               cartItems={cartItems}
               cartItemsDetails={cartItemsDetails}
             />
-            <h4></h4>
           </aside>
         )}
       </div>

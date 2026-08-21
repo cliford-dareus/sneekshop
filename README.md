@@ -1,34 +1,104 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# sneekshop
+
+Multi-vendor marketplace for clothing, sneakers, and accessories.
+
+Built with **Next.js (App Router)**, **Prisma + MongoDB**, **NextAuth**, **Stripe Connect**, and **UploadThing**.
+
+## Features
+
+- Public storefront (products, categories, collections)
+- Seller dashboard (store, collections, billing, sales)
+- Cart + multi-seller checkout via Stripe PaymentIntents + application fees
+- Seller subscriptions + Stripe Connect onboarding
+- Auth (Google + email/password)
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone & install
+
+```bash
+git clone https://github.com/cliford-dareus/sneekshop.git
+cd sneekshop
+npm install
+```
+
+### 2. Environment variables
+
+Copy the example file and fill in the values:
+
+```bash
+cp .env.example .env
+```
+
+Required:
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | MongoDB connection string |
+| `SECRET_KEY` / `NEXTAUTH_SECRET` | Random secret for NextAuth |
+| `NEXT_PUBLIC_APP_URL` | e.g. `http://localhost:3000` |
+| `STRIPE_SECRET_KEY` | Stripe secret key |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key |
+| `STRIPE_WEBHOOK_SECRET` | From Stripe CLI or dashboard |
+| UploadThing keys | From uploadthing.com |
+
+Optional: Google OAuth credentials and Stripe Price IDs for subscription plans.
+
+### 3. Database
+
+```bash
+npx prisma generate
+npx prisma db push
+```
+
+### 4. Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 5. Stripe webhooks (local)
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```bash
+npm run stripe:listen
+# or
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
 
-## Learn More
+## Project structure (high level)
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/
+    (shop)/          # Public storefront
+    (dashboard)/     # Seller dashboard
+    (auth)/          # Sign in / sign up
+    (checkout)/      # Cart & checkout
+    _actions/        # Server Actions (cart, product, stripe, collection)
+    api/             # NextAuth, register, uploadthing, stripe webhooks
+  components/
+  config/            # Site nav, categories, subscription plans
+  libs/              # Prisma client, Stripe, env helpers, types
+prisma/
+  schema.prisma
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+- `npm run dev` – development server
+- `npm run build` – production build
+- `npm run start` – start production server
+- `npm run lint` – ESLint
+- `npm run stripe:listen` – forward Stripe webhooks to local
 
-## Deploy on Vercel
+## Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Cart is cookie-based (`cartId`) and stores line items as JSON. Inventory is checked on add/update.
+- Sellers must have an active subscription and a connected Stripe account (`store_active`) before they can receive payments.
+- Prefer `getAppUrl()` from `@/libs/env` instead of hardcoding URLs.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## License
+
+Private / personal project.

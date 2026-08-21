@@ -79,8 +79,8 @@ export const ProductCategories = [
 ];
 
 export const productsTags = [
-  "best Seller",
-  "featured ",
+  "best seller",
+  "featured",
   "sale",
   "popular",
   "new",
