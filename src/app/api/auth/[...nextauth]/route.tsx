@@ -16,7 +16,7 @@ export interface NextAuthSession extends Session {
 
 export const authOptions = {
   adapter: PrismaAdapter(prisma),
-  secret: process.env.SECRET_KEY,
+  secret: process.env.SECRET_KEY || process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
   },
@@ -26,10 +26,10 @@ export const authOptions = {
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
       profile(profile) {
         return {
-          id: profile.id,
-          // Return all the profile information you need.
-          // The only truly required field is `id`
-          // to be able identify the account when added to a database
+          id: profile.sub ?? profile.id,
+          name: profile.name,
+          email: profile.email,
+          image: profile.picture,
         };
       },
     }),
@@ -46,7 +46,7 @@ export const authOptions = {
       },
       async authorize(credentials: any) {
         try {
-          if (!credentials.email || !credentials.password) {
+          if (!credentials?.email || !credentials?.password) {
             throw new Error("Please enter an email and password");
           }
 
@@ -60,12 +60,12 @@ export const authOptions = {
             throw new Error("No user found");
           }
 
-          const passwordMath = await bcrypt.compare(
+          const passwordMatch = await bcrypt.compare(
             credentials.password,
             user.hashedPassword
           );
 
-          if (!passwordMath) {
+          if (!passwordMatch) {
             throw new Error("Invalid Credentials");
           }
 
@@ -81,7 +81,7 @@ export const authOptions = {
       token,
       session,
     }: {
-      token: JWT
+      token: JWT;
       session: NextAuthSession;
     }) {
       if (token && session.user) {

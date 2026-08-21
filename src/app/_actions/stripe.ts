@@ -3,12 +3,12 @@
 import { stripe } from "@/libs/stripe";
 import prisma from "@/libs/prismaDB";
 import { subscriptionPlans } from "@/config/subscription-plans";
-import { Session } from "next-auth";
 import { cookies } from "next/headers";
 import { NextAuthSession, authOptions } from "../api/auth/[...nextauth]/route";
 import { getServerSession } from "next-auth";
 import { ProductWithQuantityAndSeller } from "./cart";
 import { calculateOrderAmount } from "@/libs/checkout";
+import { getAppUrl } from "@/libs/env";
 
 interface ManageStripeSubscriptionActionProps {
   isSubscribed: boolean;
@@ -28,7 +28,8 @@ export const manageStripeSubscriptionAction = async ({
   email,
   userId,
 }: ManageStripeSubscriptionActionProps) => {
-  const billingUrl = "http://localhost:3000/dashboard/billing";
+  const billingUrl = `${getAppUrl()}/dashboard/billing`;
+
   if (isSubscribed && stripeCustomerId && isCurrentPlan) {
     const stripeSession = await stripe.billingPortal.sessions.create({
       customer: stripeCustomerId,
@@ -133,11 +134,13 @@ export const getSubscriptionInvoices = async (userId: string) => {
 
     return subscription.data;
   }
+
+  return [];
 };
 
 // MANAGE SELLER STRIPE ACCOUNT
 export const createSellerStripeAccount = async (sellerId: string) => {
-  const absoluteUrl = "http://localhost:3000/dashboard/";
+  const absoluteUrl = `${getAppUrl()}/dashboard`;
   const { isConnected, account, payment } = await getSellerStripeAccount({
     sellerId,
   });
@@ -215,14 +218,14 @@ export const createSellerStripeAccount = async (sellerId: string) => {
 // GET SELLER STRIPE ACCOUNT
 export const getSellerStripeAccount = async (input: {
   sellerId: string;
-  retrieveAcc?: any;
+  retrieveAcc?: boolean;
 }) => {
   const retrieveAccount = input.retrieveAcc ?? true;
 
   const falsyReturn = {
     isConnected: false,
-    account: null,
-    payment: null,
+    account: null as any,
+    payment: null as any,
   };
 
   try {
@@ -247,17 +250,18 @@ export const getSellerStripeAccount = async (input: {
       },
     });
 
-    if (!payment?.detailsSubmitted && !payment) return falsyReturn;
+    if (!payment) return falsyReturn;
 
     if (!retrieveAccount)
       return {
-        isConnected: true,
+        isConnected: !!payment.detailsSubmitted,
         account: null,
         payment,
       };
-    const account = await stripe.accounts.retrieve(
-      payment?.stripeAccountId as string
-    );
+
+    if (!payment.stripeAccountId) return falsyReturn;
+
+    const account = await stripe.accounts.retrieve(payment.stripeAccountId);
     if (!account) return falsyReturn;
 
     if (account.details_submitted && !payment.detailsSubmitted) {
@@ -290,7 +294,7 @@ export const getSellerStripeAccount = async (input: {
       payment,
     };
   } catch (error) {
-    error instanceof Error && console.error(error.message);
+    if (error instanceof Error) console.error(error.message);
     return falsyReturn;
   }
 };
@@ -329,7 +333,6 @@ export const createPaymentIntent = async (item: {
 
     const metadata = {
       cartId: cartId as string,
-      // Stripe metadata values must be within 500 characters string
       userId: JSON.stringify(session.user.id),
       items: JSON.stringify(checkoutItems),
     };
@@ -338,32 +341,31 @@ export const createPaymentIntent = async (item: {
 
     if (cartId) {
       const cart = await prisma.carts.findFirst({
-        where: {
-          id: cartId,
-        },
+        where: { id: cartId },
       });
 
       if (cart?.paymentIntentId && cart.clientstripesecret) {
-        const paymentIntent = await stripe.paymentIntents.retrieve(
+        const existingIntent = await stripe.paymentIntents.retrieve(
           cart.paymentIntentId,
-          {
-            stripeAccount: payment.stripeAccountId,
-          }
+          { stripeAccount: payment.stripeAccountId }
         );
 
-        if (paymentIntent.status === "succeeded") {
+        // Reuse non-succeeded intents when possible
+        if (
+          existingIntent.status !== "succeeded" &&
+          existingIntent.status !== "canceled"
+        ) {
           await stripe.paymentIntents.update(
             cart.paymentIntentId,
             {
-              // Check if those affect checkout process
-              // amount: total,
-              // application_fee_amount: fee,
+              amount: total,
+              application_fee_amount: fee,
               metadata,
             },
-            {
-              stripeAccount: payment.stripeAccountId,
-            }
+            { stripeAccount: payment.stripeAccountId }
           );
+
+          return { clientSecret: cart.clientstripesecret };
         }
       }
     }
@@ -383,26 +385,44 @@ export const createPaymentIntent = async (item: {
       }
     );
 
-    await prisma.carts.update({
-      where: {
-        id: cartId,
-      },
-      data: {
-        clientstripesecret: paymentIntent.client_secret,
-        paymentIntentId: paymentIntent.id,
-      },
-    });
+    if (cartId) {
+      await prisma.carts.update({
+        where: { id: cartId },
+        data: {
+          clientstripesecret: paymentIntent.client_secret,
+          paymentIntentId: paymentIntent.id,
+        },
+      });
+    }
 
     return { clientSecret: paymentIntent.client_secret };
   } catch (error) {
-    console.error(error)
+    console.error(error);
     return {
       clientSecret: null,
-    }
+    };
   }
 };
 
-// GET PAYMENT INTENT
+// GET PAYMENT INTENT (by cart cookie)
 export const getPaymentIntent = async () => {
+  const cartId = cookies().get("cartId")?.value;
+  if (!cartId) return null;
 
-}
+  const cart = await prisma.carts.findUnique({
+    where: { id: cartId },
+    select: {
+      paymentIntentId: true,
+      clientstripesecret: true,
+    },
+  });
+
+  if (!cart?.paymentIntentId || !cart.clientstripesecret) {
+    return null;
+  }
+
+  return {
+    paymentIntentId: cart.paymentIntentId,
+    clientSecret: cart.clientstripesecret,
+  };
+};
