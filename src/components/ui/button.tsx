@@ -1,22 +1,32 @@
 import classNames from "classnames";
-import { SignInResponse } from "next-auth/react";
-import React, { ReactNode } from "react";
+import React, { ReactNode, ButtonHTMLAttributes } from "react";
 
-type Props = {
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
-  className: string;
-  onclick?: any;
-  disabled?: boolean;
-  id?: string;
+  className?: string;
+  /** @deprecated use onClick */
+  onclick?: React.MouseEventHandler<HTMLButtonElement>;
 };
 
-const Button = ({ children, className, onclick, disabled, id }: Props) => {
+const Button = ({
+  children,
+  className,
+  onclick,
+  onClick,
+  disabled,
+  id,
+  ...rest
+}: Props) => {
   return (
     <button
-      className={classNames("flex py-[5px] px-4 cursor-pointer rounded-md", className)}
-      onClick={onclick}
+      className={classNames(
+        "flex py-[5px] px-4 cursor-pointer rounded-md",
+        className
+      )}
+      onClick={onClick || onclick}
       disabled={disabled}
       id={id}
+      {...rest}
     >
       {children}
     </button>

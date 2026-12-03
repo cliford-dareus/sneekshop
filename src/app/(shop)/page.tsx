@@ -6,10 +6,8 @@ import prisma from "@/libs/prismaDB";
 import Image from "next/image";
 import ProductBanner from "@/components/banners/product-banner";
 
-type Props = {};
-
-const LandingPage = async (props: Props) => {
-  const product = await prisma.product.findMany({
+const LandingPage = async () => {
+  const products = await prisma.product.findMany({
     select: {
       id: true,
       title: true,
@@ -18,180 +16,119 @@ const LandingPage = async (props: Props) => {
       tags: true,
       price: true,
     },
+    orderBy: { created_at: "desc" },
+    take: 20,
   });
 
-  const featuredProduct = product.filter((product) =>
-    product.tags.includes("FEATURED")
+  const featuredProducts = products.filter((p) =>
+    p.tags?.some((t) => t.toLowerCase().includes("featured"))
   );
-  // Initiate hero Image, make sure the image i use an array later
-  const url = "https://utfs.io/f/ffcca2f3-d293-4543-824a-aa752d3fd536_th.jpg";
+
+  const heroUrl =
+    "https://utfs.io/f/ffcca2f3-d293-4543-824a-aa752d3fd536_th.jpg";
 
   return (
     <section>
-      <section className="max-w-[64rem] mx-auto h-[70vh] flex flex-col justify-center items-center">
-        <p>Lorem ipsum dolor sit amet consectetur.</p>
-        <div className="flex flex-col items-center justify-center">
-          <div className="text-6xl text-center font-koulen flex items-center gap-2">
-            <h1 className="leading-[.6]">UPGRAGE YOUR STYLE GAME </h1>
-            <div className="w-[200px] h-[60px] bg-pink-300 rounded-full relative overflow-hidden">
+      {/* Hero */}
+      <section className="max-w-[64rem] mx-auto h-[70vh] flex flex-col justify-center items-center text-center px-4">
+        <p className="text-slate-400 mb-4">Authentic style. Fair prices. Direct from sellers.</p>
+        <div className="flex flex-col items-center justify-center gap-2">
+          <div className="text-5xl md:text-6xl font-koulen flex flex-wrap items-center justify-center gap-2">
+            <h1 className="leading-tight">UPGRADE YOUR STYLE</h1>
+            <div className="w-[180px] h-[56px] bg-pink-300 rounded-full relative overflow-hidden">
               <Image
-                src={url}
-                alt=""
+                src={heroUrl}
+                alt="Sneaker"
                 fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                className="absolute inset-0 w-full h-full object-cover"
+                className="object-cover"
               />
             </div>
           </div>
-          <div className="text-6xl text-center font-koulen flex items-center gap-2">
-            <h1 className="leading-[.6]">WITH OUR TRENDY</h1>{" "}
-            <div className="w-[200px] h-[60px] bg-pink-300 rounded-full relative overflow-hidden">
+          <div className="text-5xl md:text-6xl font-koulen flex flex-wrap items-center justify-center gap-2">
+            <h1>WITH TRENDY</h1>
+            <div className="w-[180px] h-[56px] bg-pink-300 rounded-full relative overflow-hidden">
               <Image
-                src={url}
-                alt=""
+                src={heroUrl}
+                alt="Sneaker"
                 fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                className="absolute inset-0 w-full h-full object-cover"
+                className="object-cover"
               />
-            </div>{" "}
-            <span className="leading-[.6]">AND AFFORDADLE</span>
+            </div>
+            <span>& AFFORDABLE</span>
           </div>
-          <h1 className="text-6xl text-center font-koulen leading-[.6] mt-3">
-            CLOTHING!
-          </h1>
+          <h1 className="text-5xl md:text-6xl font-koulen mt-2">SNEAKERS & MORE</h1>
         </div>
 
-        <div className="flex gap-8 mt-8">
+        <div className="flex gap-4 mt-8">
           <Button className="border">
-            <Link href="/dashboard/billing">SELL NOW</Link>
+            <Link href="/dashboard/billing">Sell on Sneekshop</Link>
           </Button>
-          <Button className="bg-red-600">SHOP NOW</Button>
+          <Button className="bg-red-600 text-white">
+            <Link href="/products">Shop Now</Link>
+          </Button>
         </div>
       </section>
 
-      <section className="h-[600px] bg-[#232323] mt-[2em]">
+      {/* New Arrivals */}
+      <section className="h-[600px] bg-[#232323] mt-8">
         <div className="container py-8">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="font-koulen text-3xl">NEW ARRIVALS</h2>
-              <p>Lorem ipsum dolor sit.</p>
+              <p className="text-slate-400">Fresh drops from independent sellers.</p>
             </div>
-
-            <div className="flex gap-4">
-              <p className="font-koulen">View all</p>
-              <svg
-                width="49"
-                height="16"
-                viewBox="0 0 49 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M0 13C3.70732 13 28.2114 13 40 13L27.3171 3"
-                  stroke="white"
-                  strokeWidth="6"
-                />
-              </svg>
-            </div>
+            <Link href="/products" className="font-koulen flex items-center gap-2">
+              View all
+            </Link>
           </div>
-
-          <div>
-            <Carousel items={product} />
-          </div>
+          <Carousel items={products} />
         </div>
       </section>
 
-      <section className=" mt-[4em] container">
-        <h2 className="text-3xl font-koulen">YOUR RECENTLY VIEWED ITEMS</h2>
-        <p className="">Lorem ipsum dolor sit amet consectetur.</p>
-
-        <div className="flex mt-8 justify-end cursor-pointer">
-          <div className="flex gap-4">
-            <p className="font-koulen">View all</p>
-            <svg
-              width="49"
-              height="16"
-              viewBox="0 0 49 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M0 13C3.70732 13 28.2114 13 40 13L27.3171 3"
-                stroke="white"
-                strokeWidth="6"
-              />
-            </svg>
-          </div>
-        </div>
-      </section>
-
-      <section className="h-[300px] mt-[4em] container">
+      {/* Banner */}
+      <section className="h-[300px] mt-16 container">
         <div className="bg-slate-500 w-full h-full rounded-md overflow-hidden">
           <ProductBanner />
         </div>
       </section>
 
-      <section className="container py-4 mt-[4em]">
+      {/* Featured Products */}
+      <section className="container py-8 mt-16">
         <h2 className="text-3xl font-koulen">FEATURED PRODUCTS</h2>
-        <p className="">Lorem ipsum dolor sit amet consectetur.</p>
+        <p className="text-slate-400 mb-6">Hand-picked favorites right now.</p>
 
-        <div className="mt-4">
-          <div className="grid grid-cols-4 gap-4">
-            {featuredProduct.map((product) => (
-              <Cards className="" key={product.id} item={product} />
-            ))}
-          </div>
-          <div className="flex mt-8 justify-end cursor-pointer">
-            <div className="flex gap-4">
-              <p className="font-koulen">View all</p>
-              <svg
-                width="49"
-                height="16"
-                viewBox="0 0 49 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M0 13C3.70732 13 28.2114 13 40 13L27.3171 3"
-                  stroke="white"
-                  strokeWidth="6"
-                />
-              </svg>
-            </div>
-          </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {featuredProducts.length > 0
+            ? featuredProducts.slice(0, 8).map((product) => (
+                <Cards key={product.id} item={product} />
+              ))
+            : products.slice(0, 4).map((product) => (
+                <Cards key={product.id} item={product} />
+              ))}
+        </div>
+
+        <div className="flex justify-end mt-6">
+          <Link href="/products" className="font-koulen">
+            View all →
+          </Link>
         </div>
       </section>
 
-      <section className="container py-4 my-[4em] ">
+      {/* Featured Sellers placeholder cleaned */}
+      <section className="container py-8 my-16">
         <h2 className="text-3xl font-koulen">FEATURED SELLERS</h2>
-        <p className="">Lorem ipsum dolor sit amet consectetur.</p>
-
-        <div className="grid grid-cols-4 gap-4 w-full h-[100px] mt-4">
-          {[1, 2, 3, 4].map((seller) => (
+        <p className="text-slate-400 mb-6">
+          Independent stores bringing unique styles.
+        </p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
             <div
-              className=" h-[100px] bg-slate-700 rounded-md"
-              key={seller}
-            ></div>
-          ))}
-        </div>
-
-        <div className="flex mt-8 justify-end cursor-pointer">
-          <div className="flex gap-4">
-            <p className="font-koulen">View all</p>
-            <svg
-              width="49"
-              height="16"
-              viewBox="0 0 49 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+              key={i}
+              className="h-24 bg-slate-800 rounded-md flex items-center justify-center text-slate-500"
             >
-              <path
-                d="M0 13C3.70732 13 28.2114 13 40 13L27.3171 3"
-                stroke="white"
-                strokeWidth="6"
-              />
-            </svg>
-          </div>
+              Seller {i}
+            </div>
+          ))}
         </div>
       </section>
     </section>
