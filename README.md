@@ -4,6 +4,24 @@ Multi-vendor marketplace for clothing, sneakers, and accessories.
 
 Built with **Next.js (App Router)**, **Prisma + MongoDB**, **NextAuth**, **Stripe Connect**, and **UploadThing**.
 
+## Current Status (Dec 2026)
+
+Core flows are functional:
+
+- Storefront with product listing, categories, and a real product detail page
+- Cart (cookie-based) with inventory checks
+- Multi-seller Stripe checkout (PaymentIntents + application fees)
+- Seller dashboard: store management, collections, billing/subscriptions, sales overview
+- Auth (Google + email/password)
+- Stripe Connect seller onboarding
+
+Remaining polish / future work:
+
+- Full dependency modernization (Next.js 15, Auth.js v5, latest Stripe, etc.)
+- Zod validation on all Server Actions
+- Search, reviews, order history for buyers, email notifications
+- Better empty states and mobile UX
+
 ## Features
 
 - Public storefront (products, categories, collections)
