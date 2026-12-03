@@ -6,9 +6,7 @@ import CartButton from "../checkout/cart-button";
 import Authactions from "../ui/authactions";
 import CartPreview from "../checkout/cart-preview";
 
-type Props = {};
-
-const Siteheader = (props: Props) => {
+const Siteheader = () => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-700 bg-black">
       <div className="container flex items-center h-[60px]">
@@ -21,6 +19,15 @@ const Siteheader = (props: Props) => {
         </div>
 
         <div className="flex items-center gap-4">
+          <Link href="/search" className="text-sm hover:underline">
+            Search
+          </Link>
+          <Link href="/wishlist" className="text-sm hover:underline">
+            Wishlist
+          </Link>
+          <Link href="/account/orders" className="text-sm hover:underline">
+            Orders
+          </Link>
           <CartButton>
             <CartPreview />
           </CartButton>
