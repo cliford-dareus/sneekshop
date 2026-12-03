@@ -9,7 +9,7 @@ interface navItemProp {
 }
 
 export interface NavItem extends navItemProp {
-  items?: NavItem[];
+    items?: NavItem[];
 }
 
 export type MainNavItem = NavItem;
@@ -58,7 +58,5 @@ export const siteConfig = {
           description: subcategory.description,
           items: [],
         })),
-      ],
-    })),
-  ] satisfies MainNavItem[],
+    ] satisfies MainNavItem[],
 };

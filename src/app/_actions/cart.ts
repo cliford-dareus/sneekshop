@@ -175,7 +175,7 @@ export const getCartLineItems = async (sellerId: string) => {
 };
 
 export type ProductWithQuantityAndSeller = Awaited<
-  ReturnType<typeof getCartLineItems>
+    ReturnType<typeof getCartLineItems>
 >;
 
 /** Update quantity of an existing cart item (0 removes it) */
@@ -225,8 +225,8 @@ export const updateCartItem = async (item: CartItems) => {
 
 /** Clear all items from the current cart */
 export const clearCartActions = async () => {
-  const cartId = cookies().get("cartId")?.value;
-  if (!cartId) return;
+    const cartId = cookies().get("cartId")?.value;
+    if (!cartId) return;
 
   const cart = await prisma.carts.findFirst({
     where: { id: cartId },
@@ -246,8 +246,8 @@ export const clearCartActions = async () => {
 
 /** Resolve product details for items currently in the cart */
 export const getCartItemsDetails = async (
-  cartId: string | undefined,
-  cartItems: CartItems[]
+    cartId: string | undefined,
+    cartItems: CartItems[]
 ) => {
   if (!cartId || !cartItems.length) return [];
 
@@ -264,11 +264,17 @@ export const getCartItemsDetails = async (
           name: true,
           id: true,
         },
-      },
-    },
-  });
+        include: {
+            seller: {
+                select: {
+                    name: true,
+                    id: true,
+                },
+            },
+        },
+    });
 
-  return productDetails;
+    return productDetails;
 };
 
 export type CartItemsDetails = Awaited<

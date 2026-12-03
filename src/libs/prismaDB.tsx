@@ -1,14 +1,14 @@
 import { PrismaClient } from "@prisma/client";
 
 declare global {
-  namespace NodeJS {
-    interface Global {}
-  }
+    namespace NodeJS {
+        interface Global { }
+    }
 }
 
 // add prisma to the NodeJS global type
 interface CustomNodeJsGlobal extends NodeJS.Global {
-  prisma: PrismaClient;
+    prisma: PrismaClient;
 }
 
 // Prevent multiple instances of PrismaClient in development

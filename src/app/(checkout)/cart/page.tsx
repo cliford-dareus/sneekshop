@@ -8,14 +8,14 @@ import CartLineItems from "@/components/checkout/cardLineItems";
 
 type Props = {};
 
-const Cart = async ({}: Props) => {
-  const cookieStore = cookies();
-  const cartId = cookieStore.get("cartId")?.value;
-  const [cartItems, cartItemsDetails, uniqueSellerId] = await getCart(cartId);
+const Cart = async ({ }: Props) => {
+    const cookieStore = cookies();
+    const cartId = cookieStore.get("cartId")?.value;
+    const [cartItems, cartItemsDetails, uniqueSellerId] = await getCart(cartId);
 
-  return (
-    <div className="h-screen container py-4">
-      <h1 className="text-2xl font-koulen">Shopping Cart</h1>
+    return (
+        <div className="h-screen container py-4">
+            <h1 className="text-2xl font-koulen">Shopping Cart</h1>
 
       <div className="flex gap-4 mt-4">
         {cartItemsDetails.length ? (
