@@ -1,13 +1,13 @@
-import React from 'react'
+import React from "react";
 
 type Props = {
-    name: string
-}
+  name: string;
+};
 
-const Label = ({name}: Props) => {
+const Label = ({ name }: Props) => {
   return (
-    <label>{name}</label>
-  )
-}
+    <label className="text-sm font-medium text-slate-700">{name}</label>
+  );
+};
 
-export default Label
+export default Label;

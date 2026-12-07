@@ -13,7 +13,7 @@ const Products = async ({ searchParams }: Props) => {
   const { page, per_page, sort, categories, subcategories, price_range } =
     await searchParams;
 
-  const limit = typeof per_page === "string" ? parseInt(per_page) : 8;
+  const limit = typeof per_page === "string" ? parseInt(per_page) : 12;
   const offset = typeof page === "string" ? (parseInt(page) - 1) * limit : 0;
   const pricerange = typeof price_range === "string" ? price_range : null;
   const orderBy = formatSortQuery(sort);
@@ -30,10 +30,14 @@ const Products = async ({ searchParams }: Props) => {
   const pageCount = Math.ceil((len as number) / limit);
 
   return (
-    <section className="container py-4">
-      <div className="mb-4">
-        <h1 className="text-3xl font-koulen">Products</h1>
-        <p className="text-slate-400">Browse sneakers, clothing, and accessories from independent sellers.</p>
+    <section className="container py-8">
+      <div className="mb-6">
+        <h1 className="text-3xl font-display font-bold text-slate-900">
+          All Products
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">
+          Browse sneakers, technical clothing, and everyday accessories from independent sellers.
+        </p>
       </div>
       <ProductItems pageCount={pageCount} items={items as Product[]} />
     </section>

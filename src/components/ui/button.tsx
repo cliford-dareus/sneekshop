@@ -20,7 +20,7 @@ const Button = ({
   return (
     <button
       className={classNames(
-        "flex py-[5px] px-4 cursor-pointer rounded-md",
+        "inline-flex items-center justify-center py-2 px-4 cursor-pointer rounded-xl font-medium text-sm transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B4EF5]/50 disabled:opacity-50 disabled:cursor-not-allowed",
         className
       )}
       onClick={onClick || onclick}

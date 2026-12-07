@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "postinstall": "prisma generate",
     "stripe:listen": "stripe listen --forward-to localhost:3000/api/webhooks/stripe"
   },
   "dependencies": {
@@ -17,7 +18,7 @@
     "@tanstack/react-query": "^4.44.0",
     "@uploadthing/react": "^5.7.0",
     "axios": "^1.22.0",
-    "bcrypt": "^6.0.0",
+    "bcryptjs": "^2.4.3",
     "classnames": "^2.5.1",
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^0.577.0",
@@ -31,7 +32,7 @@
     "uploadthing": "^5.7.4"
   },
   "devDependencies": {
-    "@types/bcrypt": "^6.0.0",
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "20.19.43",
     "@types/react": "18.3.32",
     "@types/react-dom": "18.3.7",

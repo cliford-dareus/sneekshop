@@ -10,9 +10,7 @@ import { signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Button from "../ui/button";
 
-type Props = {};
-
-const LoginForm = (props: Props) => {
+const LoginForm = () => {
   const session = useSession();
   const router = useRouter();
 
@@ -26,16 +24,13 @@ const LoginForm = (props: Props) => {
     if (session?.status === "authenticated") {
       router.push("/");
     }
-  });
+  }, [session?.status, router]);
 
   const mutation = useMutation({
     mutationFn: (formdata: InputProps) =>
       signIn("credentials", { ...formdata, redirect: false }),
-    onSuccess: () => {
-      // Invalidate and refetch
-    },
     onError: (err) => {
-      console.log("Invalid");
+      console.log("Invalid", err);
     },
   });
 
@@ -44,7 +39,7 @@ const LoginForm = (props: Props) => {
       onSubmit={handleSubmit((formdata: InputProps) =>
         mutation.mutate(formdata)
       )}
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-3.5"
     >
       <div className="w-full flex flex-col">
         <Label name="Name" />
@@ -55,33 +50,37 @@ const LoginForm = (props: Props) => {
           name="name"
           errors={errors}
         />
-        {errors.name?.type === "required" && (
-          <div role="alert">Field must not be empty</div>
-        )}
       </div>
+
       <div className="w-full flex flex-col">
         <Label name="Email" />
         <Input
           type="email"
           register={register}
-          placeholder="johndoe@gmail.com"
+          placeholder="you@example.com"
           name="email"
           errors={errors}
         />
-        {errors.email && <p role="alert">Field must not be empty</p>}
       </div>
+
       <div className="w-full flex flex-col">
         <Label name="Password" />
         <Input
           type="password"
           register={register}
-          placeholder=""
+          placeholder="••••••••"
           name="password"
           errors={errors}
         />
       </div>
 
-      <Button className="w-full flex items-center justify-center bg-red-600 mt-2">Sign In</Button>
+      <Button
+        type="submit"
+        disabled={mutation.isLoading}
+        className="w-full rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white py-2.5 mt-2 shadow-sm"
+      >
+        {mutation.isLoading ? "Signing in..." : "Sign In"}
+      </Button>
     </form>
   );
 };

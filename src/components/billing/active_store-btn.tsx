@@ -11,8 +11,9 @@ const ActiveStoreBtn = ({ sellerId }: Props) => {
   const [isPending, startTransition] = useTransition();
   return (
     <Button
-      className="bg-red-600 rounded-md"
-      onclick={() => {
+      disabled={isPending}
+      className="bg-[#5B4EF5] hover:bg-[#493CE0] text-white rounded-full px-5 py-2.5"
+      onClick={() => {
         startTransition(async () => {
           try {
             const connection = await createSellerStripeAccount(sellerId);
@@ -23,7 +24,7 @@ const ActiveStoreBtn = ({ sellerId }: Props) => {
         });
       }}
     >
-      ActiveStoreBtn
+      {isPending ? "Connecting..." : "Connect Stripe"}
     </Button>
   );
 };

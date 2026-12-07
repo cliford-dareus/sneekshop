@@ -72,7 +72,7 @@ const CreateProductForm = ({ sellerId }: Props) => {
   };
 
   return (
-    <div className="p-4 border border-slate-700 rounded-md">
+    <div className="p-6 bg-white border border-slate-200/80 rounded-2xl shadow-sm">
       <form
         className="flex flex-col gap-4"
         onSubmit={form.handleSubmit(onsubmit)}
@@ -80,7 +80,7 @@ const CreateProductForm = ({ sellerId }: Props) => {
         <div className="flex flex-col">
           <Label name="Product name" />
           <Input
-            placeholder="UV sunglasses..."
+            placeholder="Lightweight White Air Runner..."
             name="title"
             type="text"
             register={form.register}
@@ -91,7 +91,7 @@ const CreateProductForm = ({ sellerId }: Props) => {
         <div className="flex flex-col">
           <Label name="Product description" />
           <Input
-            placeholder="UV sunglasses Description..."
+            placeholder="Describe materials, fit, and key features..."
             name="description"
             type="text"
             register={form.register}
@@ -99,62 +99,66 @@ const CreateProductForm = ({ sellerId }: Props) => {
           />
         </div>
 
-        <div className="flex flex-col">
-          <Label name="Product category" />
-          <select
-            className="text-black px-4 py-1 rounded-md"
-            {...form.register("category")}
-            name="category"
-          >
-            {Object.keys($Enums.Category).map((Category) => (
-              <option key={Category} value={Category}>
-                {Category.toLocaleLowerCase()}
-              </option>
-            ))}
-          </select>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div className="flex flex-col">
+            <Label name="Product category" />
+            <select
+              className="text-slate-900 bg-[#F8F9FB] border border-slate-200 px-3.5 py-2.5 mt-1 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#5B4EF5]/30"
+              {...form.register("category")}
+              name="category"
+            >
+              {Object.keys($Enums.Category).map((Category) => (
+                <option key={Category} value={Category}>
+                  {Category.toLocaleLowerCase()}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col">
+            <Label name="Product subcategory" />
+            <select
+              className="text-slate-900 bg-[#F8F9FB] border border-slate-200 px-3.5 py-2.5 mt-1 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#5B4EF5]/30"
+              {...form.register("subCategory")}
+              name="subCategory"
+            >
+              {subcategories.map((sub) => (
+                <option key={sub.label} value={sub.value}>
+                  {sub.label.toLocaleLowerCase()}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div className="flex flex-col">
-          <Label name="Product subcategory" />
-          <select
-            className="text-black px-4 py-1 rounded-md"
-            {...form.register("subCategory")}
-            name="subCategory"
-          >
-            {subcategories.map((sub) => (
-              <option key={sub.label} value={sub.value}>
-                {sub.label.toLocaleLowerCase()}
-              </option>
-            ))}
-          </select>
-        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div className="flex flex-col">
+            <Label name="Product price" />
+            <Input
+              placeholder="150"
+              name="price"
+              type="number"
+              register={form.register}
+              errors={form.formState.errors}
+            />
+          </div>
 
-        <div className="flex flex-col">
-          <Label name="Product price" />
-          <Input
-            placeholder="50"
-            name="price"
-            type="number"
-            register={form.register}
-            errors={form.formState.errors}
-          />
-        </div>
-
-        <div className="flex flex-col">
-          <Label name="Product inventory" />
-          <Input
-            placeholder="400"
-            name="inventory"
-            type="number"
-            register={form.register}
-            errors={form.formState.errors}
-          />
+          <div className="flex flex-col">
+            <Label name="Product inventory" />
+            <Input
+              placeholder="25"
+              name="inventory"
+              type="number"
+              register={form.register}
+              errors={form.formState.errors}
+            />
+          </div>
         </div>
 
         <div className="flex flex-col">
           <Label name="Product color" />
           <select
-            className="text-black px-4 py-1 rounded-md"
+            className="text-slate-900 bg-[#F8F9FB] border border-slate-200 px-3.5 py-2.5 mt-1 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#5B4EF5]/30"
             multiple
             {...form.register("color")}
             name="color"
@@ -182,7 +186,11 @@ const CreateProductForm = ({ sellerId }: Props) => {
             setvalue={form.setValue}
           />
         </>
-        {!isPending && <Button className="bg-red-600 flex items-center justify-center">Add Product</Button>}
+        {!isPending && (
+          <Button className="bg-[#5B4EF5] hover:bg-[#493CE0] text-white rounded-full py-2.5 mt-2">
+            Add Product
+          </Button>
+        )}
       </form>
     </div>
   );

@@ -1,138 +1,98 @@
-import Button from "@/components/ui/button";
-import Cards from "@/components/ui/cards";
-import Carousel from "@/components/ui/carousel";
 import Link from "next/link";
 import prisma from "@/libs/prismaDB";
-import Image from "next/image";
 import ProductBanner from "@/components/banners/product-banner";
+import MarketplaceBrowser, {
+  type MarketplaceProduct,
+} from "@/components/marketplaceBrowser";
+import { ArrowRight } from "lucide-react";
 
 const LandingPage = async () => {
-    const products = await prisma.product.findMany({
-        select: {
-            id: true,
-            title: true,
-            images: true,
-            category: true,
-            tags: true,
-            price: true,
-        },
-        orderBy: { created_at: "desc" },
-        take: 20,
-    });
+  const products = await prisma.product.findMany({
+    orderBy: { created_at: "desc" },
+    take: 24,
+  });
 
-    const featuredProducts = products.filter((p) =>
-        p.tags?.some((t) => t.toLowerCase().includes("featured"))
-    );
+  return (
+    <div className="container py-6 md:py-8 space-y-12">
+      {/* Elevated Kinetic Hero */}
+      <section className="relative overflow-hidden bg-white rounded-3xl border border-slate-200/70 shadow-[0_8px_40px_rgba(15,23,42,0.04)] px-6 py-12 md:px-12 md:py-16 text-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[560px] h-[260px] rounded-full bg-[#5B4EF5]/10 blur-3xl"
+        />
 
-    const heroUrl =
-        "https://utfs.io/f/ffcca2f3-d293-4543-824a-aa752d3fd536_th.jpg";
+        <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
+          <p className="text-xs sm:text-sm font-medium text-slate-500 mb-5">
+            Curated Sneakers · Technical Apparel · Independent Sellers
+          </p>
 
-    return (
-        <section>
-            {/* Hero */}
-            <section className="max-w-[64rem] mx-auto h-[70vh] flex flex-col justify-center items-center text-center px-4">
-                <p className="text-slate-400 mb-4">Authentic style. Fair prices. Direct from sellers.</p>
-                <div className="flex flex-col items-center justify-center gap-2">
-                    <div className="text-5xl md:text-6xl font-koulen flex flex-wrap items-center justify-center gap-2">
-                        <h1 className="leading-tight">UPGRADE YOUR STYLE</h1>
-                        <div className="w-[180px] h-[56px] bg-pink-300 rounded-full relative overflow-hidden">
-                            <Image
-                                src={heroUrl}
-                                alt="Sneaker"
-                                fill
-                                className="object-cover"
-                            />
-                        </div>
-                    </div>
-                    <div className="text-5xl md:text-6xl font-koulen flex flex-wrap items-center justify-center gap-2">
-                        <h1>WITH TRENDY</h1>
-                        <div className="w-[180px] h-[56px] bg-pink-300 rounded-full relative overflow-hidden">
-                            <Image
-                                src={heroUrl}
-                                alt="Sneaker"
-                                fill
-                                className="object-cover"
-                            />
-                        </div>
-                        <span>& AFFORDABLE</span>
-                    </div>
-                    <h1 className="text-5xl md:text-6xl font-koulen mt-2">SNEAKERS & MORE</h1>
-                </div>
+          <h1 className="font-display font-extrabold tracking-tight text-slate-900 text-4xl sm:text-5xl lg:text-[4.25rem] leading-[1.1] text-balance">
+            <span className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+              <span>Upgrade your style</span>
+              <span className="inline-block w-[110px] sm:w-[155px] h-[42px] sm:h-[56px] rounded-full overflow-hidden bg-[#F2F3F7] border-2 border-white shadow-[0_6px_20px_rgba(91,78,245,0.16)] align-middle">
+                <img
+                  src="/images/sneaker_white_iceblue_1796684212140.jpg"
+                  alt="White and ice-blue running sneaker"
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              </span>
+            </span>
 
-                <div className="flex gap-4 mt-8">
-                    <Button className="border">
-                        <Link href="/dashboard/billing">Sell on Sneekshop</Link>
-                    </Button>
-                    <Button className="bg-red-600 text-white">
-                        <Link href="/products">Shop Now</Link>
-                    </Button>
-                </div>
-            </section>
+            <span className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2 mt-2">
+              <span>with authentic</span>
+              <span className="inline-block w-[110px] sm:w-[155px] h-[42px] sm:h-[56px] rounded-full overflow-hidden bg-[#F2F3F7] border-2 border-white shadow-[0_6px_20px_rgba(91,78,245,0.16)] align-middle">
+                <img
+                  src="/images/sneaker_retro_cobalt_1796684214742.jpg"
+                  alt="Retro cobalt high-top sneaker"
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              </span>
+              <span>&amp; rare</span>
+            </span>
 
-            {/* New Arrivals */}
-            <section className="h-[600px] bg-[#232323] mt-8">
-                <div className="container py-8">
-                    <div className="flex items-center justify-between mb-6">
-                        <div>
-                            <h2 className="font-koulen text-3xl">NEW ARRIVALS</h2>
-                            <p className="text-slate-400">Fresh drops from independent sellers.</p>
-                        </div>
-                        <Link href="/products" className="font-koulen flex items-center gap-2">
-                            View all
-                        </Link>
-                    </div>
-                    <Carousel items={products} />
-                </div>
-            </section>
+            <span className="block mt-2 text-[#5B4EF5]">
+              sneakers &amp; gear
+            </span>
+          </h1>
 
-            {/* Banner */}
-            <section className="h-[300px] mt-16 container">
-                <div className="bg-slate-500 w-full h-full rounded-md overflow-hidden">
-                    <ProductBanner />
-                </div>
-            </section>
+          <p className="mt-5 text-sm sm:text-base text-slate-500 max-w-xl leading-relaxed">
+            Shop verified footwear, technical outerwear, and everyday carry direct from independent storefronts.
+          </p>
 
-            {/* Featured Products */}
-            <section className="container py-8 mt-16">
-                <h2 className="text-3xl font-koulen">FEATURED PRODUCTS</h2>
-                <p className="text-slate-400 mb-6">Hand-picked favorites right now.</p>
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-8">
+            <Link
+              href="#catalog"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white text-sm font-semibold shadow-[0_6px_20px_rgba(91,78,245,0.28)] transition-all"
+            >
+              <span>Shop Catalog</span>
+              <ArrowRight size={16} />
+            </Link>
+            <Link
+              href="/dashboard/billing"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white border border-slate-200 hover:border-[#5B4EF5]/40 text-slate-800 text-sm font-semibold transition-all"
+            >
+              Sell on Sneekshop
+            </Link>
+          </div>
+        </div>
+      </section>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {featuredProducts.length > 0
-                        ? featuredProducts.slice(0, 8).map((product) => (
-                            <Cards key={product.id} item={product} />
-                        ))
-                        : products.slice(0, 4).map((product) => (
-                            <Cards key={product.id} item={product} />
-                        ))}
-                </div>
+      {/* Interactive Marketplace Catalog */}
+      <section>
+        <MarketplaceBrowser
+          items={products as unknown as MarketplaceProduct[]}
+          showCategoryTabs={true}
+        />
+      </section>
 
-                <div className="flex justify-end mt-6">
-                    <Link href="/products" className="font-koulen">
-                        View all →
-                    </Link>
-                </div>
-            </section>
-
-            {/* Featured Sellers placeholder cleaned */}
-            <section className="container py-8 my-16">
-                <h2 className="text-3xl font-koulen">FEATURED SELLERS</h2>
-                <p className="text-slate-400 mb-6">
-                    Independent stores bringing unique styles.
-                </p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {[1, 2, 3, 4].map((i) => (
-                        <div
-                            key={i}
-                            className="h-24 bg-slate-800 rounded-md flex items-center justify-center text-slate-500"
-                        >
-                            Seller {i}
-                        </div>
-                    ))}
-                </div>
-            </section>
-        </section>
-    );
+      {/* Editorial Collections Banner */}
+      <section>
+        <ProductBanner />
+      </section>
+    </div>
+  );
 };
 
 export default LandingPage;

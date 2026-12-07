@@ -1,17 +1,17 @@
 import React from "react";
 
-type Props = {};
-
-const page = (props: Props) => {
+const page = () => {
   return (
-    <div className="text-white py-4">
-      <div>
-        <h1 className="text-2xl font-koulen">Account</h1>
-        <p>Lorem ipsum dolor sit amet.</p>
+    <div className="text-slate-900">
+      <div className="mb-6">
+        <h1 className="text-2xl font-display font-bold">Account Settings</h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Manage your profile and storefront preferences.
+        </p>
       </div>
 
-      <div className="w-full h-full flex items-center justify-center">
-        <h1 className="text-2xl">The account page is under construction.</h1>
+      <div className="bg-white rounded-2xl p-10 border border-slate-200/80 text-center text-slate-500 text-sm">
+        Profile settings and notification preferences will appear here.
       </div>
     </div>
   );

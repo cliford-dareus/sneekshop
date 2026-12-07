@@ -1,6 +1,7 @@
 import { getCollection } from "@/app/_actions/collection";
 import Cards from "@/components/ui/cards";
-import { MoveRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 import React from "react";
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
@@ -8,21 +9,24 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const collection = await getCollection(id);
 
   return (
-    <div className="text-white py-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-4">
-            <h1 className="font-koulen text-3xl text-slate-300">Collections</h1>
-            <MoveRight />
-            <p className="font-semibold">
-              {collection?.name.toLocaleUpperCase()}
-            </p>
-          </div>
-          <p>Lorem ipsum dolor sit amet.</p>
-        </div>
+    <div className="text-slate-900">
+      <div className="flex items-center gap-2 text-sm text-slate-500 mb-2">
+        <Link href="/dashboard/collection" className="hover:text-[#5B4EF5]">
+          Collections
+        </Link>
+        <ChevronRight size={14} />
+        <span className="font-semibold text-slate-900">
+          {collection?.name}
+        </span>
       </div>
+      <h1 className="font-display font-bold text-2xl text-slate-900">
+        {collection?.name}
+      </h1>
+      <p className="text-sm text-slate-500 mt-1">
+        Products featured inside this collection.
+      </p>
 
-      <div className="grid grid-cols-4 gap-4 mt-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
         {collection?.products.map((product) => (
           <Cards key={product.id} item={product} />
         ))}

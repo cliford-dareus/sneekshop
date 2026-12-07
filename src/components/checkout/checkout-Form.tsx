@@ -8,7 +8,6 @@ import {
   useElements,
   AddressElement,
 } from "@stripe/react-stripe-js";
-import Button from "../ui/button";
 
 export default function CheckoutForm() {
   const stripe = useStripe();
@@ -19,17 +18,12 @@ export default function CheckoutForm() {
   const [isLoading, setIsLoading] = React.useState(false);
 
   React.useEffect(() => {
-    if (!stripe) {
-      return;
-    }
+    if (!stripe) return;
 
     const clientSecret = new URLSearchParams(window.location.search).get(
       "payment_intent_client_secret"
     );
-
-    if (!clientSecret) {
-      return;
-    }
+    if (!clientSecret) return;
 
     stripe.retrievePaymentIntent(clientSecret).then(({ paymentIntent }) => {
       switch (paymentIntent?.status) {
@@ -51,14 +45,10 @@ export default function CheckoutForm() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    if (!stripe || !elements) {
-      return;
-    }
+    if (!stripe || !elements) return;
 
     setIsLoading(true);
 
-    // Use current origin so it works in both local and production
     const returnUrl =
       typeof window !== "undefined"
         ? window.location.origin
@@ -82,7 +72,11 @@ export default function CheckoutForm() {
   };
 
   return (
-    <form id="payment-form" onSubmit={(...args) => void handleSubmit(...args)}>
+    <form
+      id="payment-form"
+      onSubmit={(...args) => void handleSubmit(...args)}
+      className="space-y-4"
+    >
       <LinkAuthenticationElement
         id="link-authentication-element"
         onChange={(e) => setEmail(e.value.email)}
@@ -102,17 +96,22 @@ export default function CheckoutForm() {
         }}
       />
 
-      <Button
+      <button
         disabled={isLoading || !stripe || !elements}
         id="submit"
-        className="bg-red-600 w-full rounded-full flex justify-center items-center mt-4"
+        type="submit"
+        className="w-full py-3 rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white font-semibold text-sm flex justify-center items-center mt-4 transition-colors disabled:opacity-50"
       >
         <span id="button-text">
-          {isLoading ? <div className="spinner" id="spinner"></div> : "Pay now"}
+          {isLoading ? "Processing..." : "Pay now"}
         </span>
-      </Button>
+      </button>
 
-      {message && <div id="payment-message">{message}</div>}
+      {message && (
+        <div id="payment-message" className="text-xs text-slate-600 mt-2">
+          {message}
+        </div>
+      )}
     </form>
   );
 }

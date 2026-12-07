@@ -33,21 +33,25 @@ const SubscribeBtn = ({
           isSubscribed,
           isCurrentPlan,
         });
-         if (session) {
-           window.location.href = session.url ?? "/billing";
-         }
+        if (session) {
+          window.location.href = session.url ?? "/dashboard/billing";
+        }
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     });
   };
 
   return (
-    <>
-      <form className="w-full flex items-center justify-center" action="" onSubmit={onSubmit}>
-        <Button className="w-full flex items-center justify-center bg-red-500">Subscribe</Button>
-      </form>
-    </>
+    <form className="w-full" onSubmit={onSubmit}>
+      <Button
+        type="submit"
+        disabled={isPending}
+        className="w-full rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white py-2.5"
+      >
+        {isCurrentPlan ? "Manage Plan" : "Subscribe"}
+      </Button>
+    </form>
   );
 };
 

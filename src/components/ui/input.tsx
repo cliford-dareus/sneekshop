@@ -7,17 +7,17 @@ type Props = {
   placeholder: string;
   type: string;
   register: UseFormRegister<InputProps | any>;
-  errors: FieldErrors<InputProps | any>
+  errors: FieldErrors<InputProps | any>;
 };
 
 const Input = ({ type, placeholder, register, name, errors }: Props) => {
   return (
     <input
-      className="text-black rounded-md px-4 py-1 outline mt-1 placeholder:text-slate-400"
+      className="w-full text-slate-900 bg-[#F8F9FB] border border-slate-200 rounded-xl px-3.5 py-2.5 mt-1 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5B4EF5]/30 focus:border-[#5B4EF5] transition-colors"
       type={type}
       placeholder={placeholder}
-      {...(register(name))}
-      aria-invalid={errors.name ? "true" : "false"}
+      {...register(name)}
+      aria-invalid={errors[name] ? "true" : "false"}
     />
   );
 };

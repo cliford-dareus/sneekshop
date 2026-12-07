@@ -1,9 +1,5 @@
-import {
-  NextAuthSession,
-  authOptions,
-} from "@/config/auth";
+import { NextAuthSession, authOptions } from "@/config/auth";
 import Link from "next/link";
-import Button from "@/components/ui/button";
 import { getServerSession } from "next-auth";
 import { getUserSubscriptionPlan } from "@/app/_actions/stripe";
 import { getSellerStoreProducts } from "@/app/_actions/product";
@@ -17,19 +13,14 @@ type Props = {
 };
 
 const page = async ({ searchParams }: Props) => {
-  const {
-    page,
-    per_page,
-    sort,
-    categories,
-    subcategories,
-    price_range,
-    store_ids,
-    store_page,
-  } = await searchParams;
+  const { page, per_page, categories, subcategories, price_range } =
+    await searchParams;
 
   const session: NextAuthSession | null = await getServerSession(authOptions);
-  const subscriptionPlan = await getUserSubscriptionPlan(session);
+  const subscriptionPlan = await getUserSubscriptionPlan(session).catch(() => ({
+    store_active: false,
+    stripeCurrentPeriodEnd: null,
+  }));
   const limit = typeof per_page === "string" ? parseInt(per_page) : 8;
   const offset = typeof page === "string" ? (parseInt(page) - 1) * limit : 0;
   const pricerange = typeof price_range === "string" ? price_range : null;
@@ -43,42 +34,48 @@ const page = async ({ searchParams }: Props) => {
     offset,
   });
 
-  const pageCount = Math.ceil((len as number) / limit);
+  const pageCount = Math.ceil(((len as number) || 0) / limit);
 
-  // Check if user is subscribed and subscribe is not expired
   const readyToSell =
     !subscriptionPlan.store_active &&
-    subscriptionPlan.stripeCurrentPeriodEnd! > new Date();
+    subscriptionPlan.stripeCurrentPeriodEnd &&
+    subscriptionPlan.stripeCurrentPeriodEnd > new Date();
 
   return (
-    <div className="text-white py-4">
-      <div className="flex items-center justify-between">
+    <div className="text-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-koulen">Storefront</h1>
-          <p>Lorem ipsum dolor sit amet.</p>
+          <h1 className="text-2xl font-display font-bold">Storefront</h1>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Manage your active product listings and inventory.
+          </p>
         </div>
         {!readyToSell && (
-          <Button className="bg-red-600">
-            <Link href="/dashboard/store/new">Add New Product</Link>
-          </Button>
+          <Link
+            href="/dashboard/store/new"
+            className="px-5 py-2.5 rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white text-sm font-semibold transition-colors shadow-sm"
+          >
+            Add New Product
+          </Link>
         )}
       </div>
 
       {!readyToSell ? (
-        <>
-          <ProductItems
-            pageCount={pageCount}
-            items={storeProducts as Product[]}
-          />
-        </>
+        <ProductItems
+          pageCount={pageCount}
+          items={(storeProducts as Product[]) ?? []}
+        />
       ) : (
-        <div className="flex items-center justify-center flex-col h-[200px]">
-          <h1 className="font-koulen text-xl">
-            Activate your storefront by subcripbing to one of our plans
-          </h1>
-          <Button className="bg-red-600">
-            <Link href="">View Plans</Link>
-          </Button>
+        <div className="bg-white rounded-2xl p-10 border border-slate-200/80 flex items-center justify-center flex-col gap-3 text-center">
+          <h2 className="font-display font-semibold text-lg text-slate-900">
+            Activate your storefront by subscribing to a plan
+          </h2>
+          <Link
+            href="/dashboard/billing/plans"
+            className="px-5 py-2.5 rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white text-sm font-semibold transition-colors"
+          >
+            View Plans
+          </Link>
         </div>
       )}
     </div>

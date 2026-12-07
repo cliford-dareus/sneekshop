@@ -1,31 +1,33 @@
 import React from "react";
-import Dropdown from "../ui/dropdown";
-import { siteConfig } from "@/config/site";
-import DropdownItem from "../ui/dropdownItem";
 import Link from "next/link";
 
-type Props = {};
-
-const Navbar = (props: Props) => {
+const Navbar = () => {
   return (
-    <nav className="">
-      <ul className="flex gap-4">
-        <li className="relative">
-          <Dropdown items={siteConfig.mainNav} index={0} />
-        </li>
-
-        <li className="relative">
-          <Dropdown items={siteConfig.mainNav} index={1} />
-        </li>
-
-        <li className="relative">
-          <Dropdown items={siteConfig.mainNav} index={2} />
-        </li>
-
-        <li className="relative">
-          <Dropdown items={siteConfig.mainNav} index={3} />
-        </li>
-      </ul>
+    <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
+      <Link
+        href="/products"
+        className="hover:text-[#5B4EF5] transition-colors whitespace-nowrap shrink-0"
+      >
+        Shop
+      </Link>
+      <Link
+        href="/collections"
+        className="hover:text-[#5B4EF5] transition-colors whitespace-nowrap shrink-0"
+      >
+        Collections
+      </Link>
+      <Link
+        href="/categories/shoes"
+        className="hover:text-[#5B4EF5] transition-colors whitespace-nowrap shrink-0"
+      >
+        Shoes
+      </Link>
+      <Link
+        href="/categories/clothing"
+        className="hover:text-[#5B4EF5] transition-colors whitespace-nowrap shrink-0"
+      >
+        Clothing
+      </Link>
     </nav>
   );
 };

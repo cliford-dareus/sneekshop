@@ -19,7 +19,7 @@ const Page = async ({ params, searchParams }: CategoryPageProps) => {
   const categories = category.toLocaleUpperCase();
   const orderBy = formatSortQuery(sort);
 
-  const limit = typeof per_page === "string" ? parseInt(per_page) : 8;
+  const limit = typeof per_page === "string" ? parseInt(per_page) : 12;
   const offset = typeof page === "string" ? (parseInt(page) - 1) * limit : 0;
   const pricerange = typeof price_range === "string" ? price_range : null;
 
@@ -32,10 +32,15 @@ const Page = async ({ params, searchParams }: CategoryPageProps) => {
   });
 
   const pageCount = Math.ceil((len as number) / limit);
+  const label =
+    category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
+
   return (
-    <div className="container mx-auto py-4">
-      <h1 className="font-koulen text-3xl">{category}</h1>
-      <p>Lorem ipsum dolor, sit amet consectetur adipisicing.</p>
+    <div className="container py-8">
+      <h1 className="font-display font-bold text-3xl text-slate-900">{label}</h1>
+      <p className="text-sm text-slate-500 mt-1">
+        Curated {label.toLowerCase()} drops direct from verified sellers.
+      </p>
       <ProductItems items={items as Product[]} pageCount={pageCount} />
     </div>
   );

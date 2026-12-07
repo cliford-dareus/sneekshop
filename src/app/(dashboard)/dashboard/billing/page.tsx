@@ -2,94 +2,91 @@ import {
   getSubscriptionInvoices,
   getUserSubscriptionPlan,
 } from "@/app/_actions/stripe";
-import {
-  NextAuthSession,
-  authOptions,
-} from "@/config/auth";
+import { NextAuthSession, authOptions } from "@/config/auth";
 import ActiveStoreBtn from "@/components/billing/active_store-btn";
-import Button from "@/components/ui/button";
 import { getServerSession } from "next-auth";
 import Link from "next/link";
 
-type Props = {};
-
-const BillingPage = async (props: Props) => {
+const BillingPage = async () => {
   const session: NextAuthSession | null = await getServerSession(authOptions);
-  const subscriptionPlan = await getUserSubscriptionPlan(session);
-  const invoices = await getSubscriptionInvoices(session?.user.id as string);
+  const subscriptionPlan = await getUserSubscriptionPlan(session).catch(() => ({
+    isSubscribed: false,
+    name: null,
+    price: 0,
+    store_active: false,
+    stripeCurrentPeriodEnd: null,
+  }));
+  const invoices = await getSubscriptionInvoices(session?.user.id as string).catch(
+    () => []
+  );
 
   return (
-    <div className="">
+    <div className="text-slate-900">
       {subscriptionPlan.isSubscribed ? (
         <>
-          <div className="mt-4 mb-8">
-            <h3 className="font-koulen text-2xl">Your subcription Plan</h3>
-            <p>Lorem ipsum dolor sit amet consectetur.</p>
+          <div className="mb-8">
+            <h1 className="font-display font-bold text-2xl">
+              Your Subscription Plan
+            </h1>
+            <p className="text-sm text-slate-500 mt-0.5">
+              Manage your active seller membership and Stripe payout connection.
+            </p>
 
-            <div className="flex h-[170px] mt-4 rounded-md gap-4">
-              <div className="flex-1 p-4 bg-red-600 rounded-md flex flex-col justify-between">
+            <div className="grid md:grid-cols-[1fr_280px] mt-5 gap-4">
+              <div className="p-6 bg-gradient-to-br from-[#5B4EF5] to-[#4338CA] text-white rounded-2xl flex flex-col justify-between shadow-md">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="px-4 rounded-xl bg-black">
-                      {subscriptionPlan.name}
-                    </span>
-                    <span>Plan</span>
-                  </div>
-
-                  <div className="flex">
-                    <span className="text-4xl font-bold">
+                  <span className="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">
+                    {subscriptionPlan.name} Plan
+                  </span>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-3xl font-display font-bold tabular-nums">
                       ${subscriptionPlan.price}
                     </span>
-                    <span className="mt-1">/monthly</span>
+                    <span className="text-xs text-indigo-100">/monthly</span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <span>
-                    Days left{" "}
-                    {new Date(
-                      Date.now() -
-                        Number(
-                          subscriptionPlan.stripeCurrentPeriodEnd?.getMilliseconds()
-                        )
-                    ).getMonth()}
+                <div className="flex items-center justify-between mt-6">
+                  <span className="text-xs text-indigo-100">
+                    Active subscription
                   </span>
-                  <Button className="bg-black rounded-md">
-                    {" "}
-                    <Link href="billing/plans">Upgrade Plan</Link>
-                  </Button>
+                  <Link
+                    href="/dashboard/billing/plans"
+                    className="px-4 py-2 rounded-full bg-white text-[#5B4EF5] text-xs font-semibold hover:bg-indigo-50 transition-colors"
+                  >
+                    Upgrade Plan
+                  </Link>
                 </div>
               </div>
 
-              <div className="w-[30%] bg-slate-800 rounded-md flex items-center justify-center">
+              <div className="bg-white border border-slate-200/80 rounded-2xl p-6 flex items-center justify-center">
                 {!subscriptionPlan.store_active ? (
                   <ActiveStoreBtn sellerId={session?.user.id as string} />
                 ) : (
-                  <div>
-                    Store active
-                  </div>
+                  <span className="text-sm font-semibold text-emerald-600">
+                    Store Active
+                  </span>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="mt-4">
-            <h3 className="text-xl font-koulen">
-              Invoices ({invoices?.length})
-            </h3>
+          <div className="mt-6">
+            <h2 className="text-lg font-display font-bold">
+              Invoices ({invoices?.length ?? 0})
+            </h2>
 
-            <div className="mt-4">
+            <div className="mt-3 space-y-2">
               {invoices?.map((invoice) => (
                 <div
                   key={invoice.id}
-                  className="flex items-center gap-4 border border-slate-600 rounded-md p-2"
+                  className="flex items-center justify-between bg-white border border-slate-200/80 rounded-xl p-3 text-sm"
                 >
-                  <div className="h-8 w-8 bg-white"></div>
-                  <Link href={invoice.invoice_pdf ?? ""}>
-                    Invoice_pdf_
-                    {new Date(
-                      Number(invoice.effective_at) * 1000
-                    ).getFullYear()}
+                  <Link
+                    href={invoice.invoice_pdf ?? ""}
+                    className="text-[#5B4EF5] font-medium hover:underline"
+                  >
+                    Invoice_{new Date(Number(invoice.effective_at) * 1000).getFullYear()}
                   </Link>
                 </div>
               ))}
@@ -97,16 +94,19 @@ const BillingPage = async (props: Props) => {
           </div>
         </>
       ) : (
-        <div className="h-[250px] w-full mt-4 rounded-md flex items-center justify-center border border-slate-700">
-          <div className="w-[80%] flex flex-col items-center justify-center gap-4">
-            <h1 className="">
-              You need to have a subscription to sell on{" "}
-              <span className="font-koulen">SNEEKSHOP</span>
-            </h1>
-            <Button className="bg-red-600 rounded-md">
-              <Link href="billing/plans">Choose a Plan</Link>
-            </Button>
-          </div>
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-12 text-center flex flex-col items-center gap-4">
+          <h1 className="font-display font-bold text-xl text-slate-900">
+            Launch your storefront on SNEEKSHOP
+          </h1>
+          <p className="text-sm text-slate-500 max-w-md">
+            Choose a seller subscription plan to list products and receive payouts directly.
+          </p>
+          <Link
+            href="/dashboard/billing/plans"
+            className="px-6 py-2.5 rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white text-sm font-semibold transition-colors"
+          >
+            Choose a Plan
+          </Link>
         </div>
       )}
     </div>

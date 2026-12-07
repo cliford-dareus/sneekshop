@@ -1,9 +1,8 @@
 "use client";
 import type { Product } from "@prisma/client";
 import { Minus, Plus, X } from "lucide-react";
-import Button from "../ui/button";
 import { updateCartItem } from "@/app/_actions/cart";
-import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 type Props = {
   cartItems: { id: string; quantity: number }[];
@@ -11,79 +10,110 @@ type Props = {
 };
 
 const CartLineItems = ({ cartItems, products }: Props) => {
+  const router = useRouter();
+
   return (
-    <>
+    <div className="space-y-2.5">
       {products.map((product, i) => {
         const currentProductInCart = cartItems?.find(
           (item) => item.id === product.id
-        ) as { id: string; quantity: number };
-        
-        const image = JSON.parse(product.images as string) as {
-          id: string;
-          name: string;
-          url: string;
-        }[];
-        let url = image.length ? image[0].url : "";
+        ) as { id: string; quantity: number } | undefined;
+
+        let url = "";
+        try {
+          const parsed =
+            typeof product.images === "string"
+              ? JSON.parse(product.images)
+              : product.images;
+          url = Array.isArray(parsed) && parsed.length ? parsed[0].url : "";
+        } catch {
+          url = "";
+        }
+
+        const qty = currentProductInCart?.quantity ?? 1;
 
         return (
           <div
-            className="shadow-sm shadow-slate-800 rounded-md mt-2 relative border border-slate-900 p-[2px]"
-            key={i}
+            className="bg-white rounded-xl relative border border-slate-200/80 p-3 shadow-[0_1px_4px_rgba(15,23,42,0.03)]"
+            key={product.id || i}
           >
-            <Button
-              className="absolute right-0 top-0"
-              onclick={async () =>
+            <button
+              type="button"
+              aria-label="Remove item"
+              className="absolute right-2.5 top-2.5 p-1 rounded-full text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+              onClick={async () => {
+                if (!currentProductInCart) return;
                 await updateCartItem({
-                  id: currentProductInCart?.id,
+                  id: currentProductInCart.id,
                   quantity: 0,
-                })
-              }
+                });
+                router.refresh();
+              }}
             >
-              <X size={20} />
-            </Button>
-            <div className="flex gap-4">
-              <div className="w-[100px] h-[90px] bg-white rounded-md relative overflow-hidden">
-                <Image
-                  src={url}
-                  alt=""
-                  width={100}
-                  height={90}
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
+              <X size={15} />
+            </button>
+
+            <div className="flex gap-3.5 pr-6">
+              <div className="w-[82px] h-[72px] bg-[#F2F3F7] rounded-lg relative overflow-hidden shrink-0">
+                {url ? (
+                  <img
+                    src={url}
+                    alt={product.title || "Product"}
+                    className="w-full h-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : null}
               </div>
-              <div className="w-full flex flex-col">
-                <>
-                  <p>{product.title}</p>
-                  <p>{product.tags}</p>
-                </>
 
-                <div className="flex justify-between items-center w-full mt-auto">
-                  <span>${product.price}</span>
+              <div className="w-full flex flex-col justify-between min-w-0">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900 truncate">
+                    {product.title}
+                  </p>
+                  <p className="text-xs text-slate-400 capitalize mt-0.5">
+                    {product.category?.toLowerCase()}
+                  </p>
+                </div>
 
-                  <div className="flex gap-2 items-center">
-                    <Button
-                      className="p-0"
-                      onclick={async () =>
+                <div className="flex justify-between items-center w-full mt-2">
+                  <span className="text-sm font-bold text-slate-900 tabular-nums">
+                    ${product.price?.toFixed(2)}
+                  </span>
+
+                  <div className="inline-flex items-center gap-2 bg-[#F4F5F8] rounded-full px-2 py-0.5 border border-slate-200/70">
+                    <button
+                      type="button"
+                      aria-label="Decrease quantity"
+                      className="p-1 text-slate-600 hover:text-[#5B4EF5]"
+                      onClick={async () => {
+                        if (!currentProductInCart) return;
                         await updateCartItem({
-                          id: currentProductInCart?.id,
-                          quantity: currentProductInCart?.quantity - 1,
-                        })
-                      }
+                          id: currentProductInCart.id,
+                          quantity: qty - 1,
+                        });
+                        router.refresh();
+                      }}
                     >
-                      <Minus size={15} />
-                    </Button>
-                    <div>{currentProductInCart?.quantity}</div>
-                    <Button
-                      className="p-0"
-                      onclick={async () =>
+                      <Minus size={13} />
+                    </button>
+                    <span className="text-xs font-semibold text-slate-900 tabular-nums min-w-[14px] text-center">
+                      {qty}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase quantity"
+                      className="p-1 text-slate-600 hover:text-[#5B4EF5]"
+                      onClick={async () => {
+                        if (!currentProductInCart) return;
                         await updateCartItem({
-                          id: currentProductInCart?.id,
-                          quantity: currentProductInCart?.quantity + 1,
-                        })
-                      }
+                          id: currentProductInCart.id,
+                          quantity: qty + 1,
+                        });
+                        router.refresh();
+                      }}
                     >
-                      <Plus size={15} />
-                    </Button>
+                      <Plus size={13} />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -91,9 +121,8 @@ const CartLineItems = ({ cartItems, products }: Props) => {
           </div>
         );
       })}
-    </>
+    </div>
   );
 };
 
 export default CartLineItems;
-// TODO: Add react usestransition calculations indication

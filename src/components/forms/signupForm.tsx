@@ -5,8 +5,7 @@ import Input from "../ui/input";
 import Label from "../ui/label";
 import { useMutation } from "@tanstack/react-query";
 import { signup } from "@/libs/funtions/auth";
-
-type Props = {};
+import Button from "../ui/button";
 
 export type InputProps = {
   name: string;
@@ -14,7 +13,7 @@ export type InputProps = {
   password: string;
 };
 
-const RegisterForm = (props: Props) => {
+const RegisterForm = () => {
   const {
     register,
     handleSubmit,
@@ -23,12 +22,8 @@ const RegisterForm = (props: Props) => {
 
   const mutation = useMutation({
     mutationFn: (formdata: InputProps) => signup(formdata),
-    onSuccess: () => {
-      // Invalidate and refetch
-      
-    },
     onError: (err) => {
-      console.log("Invalid");
+      console.log("Invalid", err);
     },
   });
 
@@ -37,7 +32,7 @@ const RegisterForm = (props: Props) => {
       onSubmit={handleSubmit((formdata: InputProps) =>
         mutation.mutate(formdata)
       )}
-      className="flex flex-col"
+      className="flex flex-col gap-3.5"
     >
       <div className="w-full flex flex-col">
         <Label name="Name" />
@@ -48,32 +43,37 @@ const RegisterForm = (props: Props) => {
           name="name"
           errors={errors}
         />
-        {errors.name?.type === "required" && (
-          <div role="alert">Field must not be empty</div>
-        )}
       </div>
+
       <div className="w-full flex flex-col">
         <Label name="Email" />
         <Input
           type="email"
           register={register}
-          placeholder="johndoe@gmail.com"
+          placeholder="you@example.com"
           name="email"
           errors={errors}
         />
-        {errors.email && <p role="alert">Field must not be empty</p>}
       </div>
+
       <div className="w-full flex flex-col">
         <Label name="Password" />
         <Input
           type="password"
           register={register}
-          placeholder=""
+          placeholder="••••••••"
           name="password"
           errors={errors}
         />
       </div>
-      <button>Sign Up</button>
+
+      <Button
+        type="submit"
+        disabled={mutation.isLoading}
+        className="w-full rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white py-2.5 mt-2 shadow-sm"
+      >
+        {mutation.isLoading ? "Creating account..." : "Sign Up"}
+      </Button>
     </form>
   );
 };

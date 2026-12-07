@@ -1,7 +1,8 @@
-import { useMemo, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Button from "../ui/button";
+import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo } from "react";
+import classNames from "classnames";
 
 type Props = {
   page: string;
@@ -28,7 +29,7 @@ const Pagination = ({
 }: Props) => {
   const paginationRange = useMemo(() => {
     const offset = 3;
-    const range = [];
+    const range: (number | string)[] = [];
 
     for (
       let i = Math.max(2, Number(page) - offset);
@@ -50,18 +51,21 @@ const Pagination = ({
       range.push(pageCount);
     }
 
-    if(pageCount === 0) {
-      range.shift()
+    if (pageCount === 0) {
+      range.shift();
     }
 
     return range;
   }, [pageCount, page]);
 
+  if (pageCount <= 1) return null;
+
   return (
-    <div className="flex items-center justify-center my-4">
-      <Button
-        className="outline outline-1"
-        onclick={() => {
+    <div className="flex items-center justify-center gap-1.5 my-8">
+      <button
+        type="button"
+        className="w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:border-[#5B4EF5] hover:text-[#5B4EF5] flex items-center justify-center disabled:opacity-40 transition-colors"
+        onClick={() => {
           startTransition(() => {
             router.push(
               `${pathname}?${createQueryString({
@@ -73,20 +77,27 @@ const Pagination = ({
           });
         }}
         disabled={Number(page) === 1 || isPending}
+        aria-label="Previous page"
       >
-        <ChevronLeft />
-      </Button>
+        <ChevronLeft size={16} />
+      </button>
 
       {paginationRange.map((range, i) =>
         range === "..." ? (
-          <Button key={i} className="">
-            {range}
-          </Button>
+          <span key={i} className="px-2 text-sm text-slate-400">
+            ...
+          </span>
         ) : (
-          <Button
+          <button
             key={i}
-            className=""
-            onclick={() => {
+            type="button"
+            className={classNames(
+              "w-9 h-9 rounded-full text-sm font-semibold tabular-nums transition-colors",
+              Number(page) === range
+                ? "bg-[#5B4EF5] text-white shadow-sm"
+                : "bg-white border border-slate-200 text-slate-700 hover:border-[#5B4EF5] hover:text-[#5B4EF5]"
+            )}
+            onClick={() => {
               startTransition(() => {
                 router.push(
                   `${pathname}?${createQueryString({
@@ -99,13 +110,14 @@ const Pagination = ({
             }}
           >
             {range}
-          </Button>
+          </button>
         )
       )}
 
-      <Button
-        className="outline outline-1"
-        onclick={() => {
+      <button
+        type="button"
+        className="w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:border-[#5B4EF5] hover:text-[#5B4EF5] flex items-center justify-center disabled:opacity-40 transition-colors"
+        onClick={() => {
           startTransition(() => {
             router.push(
               `${pathname}?${createQueryString({
@@ -117,9 +129,10 @@ const Pagination = ({
           });
         }}
         disabled={Number(page) === pageCount || isPending}
+        aria-label="Next page"
       >
-        <ChevronRight />
-      </Button>
+        <ChevronRight size={16} />
+      </button>
     </div>
   );
 };

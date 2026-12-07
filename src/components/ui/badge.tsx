@@ -5,11 +5,12 @@ type Props = {
 };
 
 const Badge = ({ label }: Props) => {
-  const lb = label.find(
-    (_, i) => i === Math.ceil(Math.random() * label.length - 1)
-  );
+  const lb = label?.[0];
+  if (!lb) return null;
   return (
-    <div className="absolute py-1 px-2 bg-red-600 rounded-br-md text-sm z-10">{lb}</div>
+    <span className="inline-block py-0.5 px-2.5 bg-amber-300 text-slate-900 rounded-full text-[11px] font-semibold">
+      {lb}
+    </span>
   );
 };
 

@@ -1,23 +1,30 @@
 "use client";
 import React from "react";
-import Button from "../ui/button";
 import { clearCartActions } from "@/app/_actions/cart";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-type Props = {};
+const SideCartCta = () => {
+  const router = useRouter();
 
-const SideCartCta = (props: Props) => {
   return (
-    <div className="mt-4 flex items-center justify-center gap-4 shadow-lg p-2">
-      <Button
-        className="bg-red-600 text-white"
-        onclick={async () => await clearCartActions()}
+    <div className="mt-4 pt-4 border-t border-slate-200 flex items-center gap-3">
+      <button
+        type="button"
+        onClick={async () => {
+          await clearCartActions();
+          router.refresh();
+        }}
+        className="flex-1 py-2.5 px-4 rounded-full border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-xs font-semibold transition-colors"
       >
         Clear Cart
-      </Button>
-      <Button className="border border-slate-500">
-        <Link href="cart">Go to cart</Link>
-      </Button>
+      </button>
+      <Link
+        href="/cart"
+        className="flex-1 py-2.5 px-4 rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white text-xs font-semibold text-center transition-colors"
+      >
+        View Full Cart
+      </Link>
     </div>
   );
 };

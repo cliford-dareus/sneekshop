@@ -1,24 +1,15 @@
 "use client";
 import React, { useCallback } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import Button from "./button";
-import Cards from "./cards";
-import { Prisma } from "@prisma/client";
+import Cards, { type CardProductItem } from "./cards";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type Props = {
-  items: {
-    id: string;
-    tags: string[];
-    title: string;
-    category: string;
-    price: number;
-    images: Prisma.JsonValue;
-  }[];
+  items: CardProductItem[];
 };
 
 const Carousel = ({ items }: Props) => {
-  const [emblaRef, emblaApi] = useEmblaCarousel();
-  const newProduct = items.filter((product) => product.tags.includes("NEW"));
+  const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start" });
 
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
@@ -28,51 +19,40 @@ const Carousel = ({ items }: Props) => {
     if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
 
-
   return (
-    <div className="">
-      <div className="overflow-hidden flex-1 mt-4" ref={emblaRef}>
-        <div className="flex gap-4 h-full ">
-          {newProduct.map((product, i) => (
-            <Cards className="flex-[0_0_25%]" key={i} item={product} />
+    <div>
+      <div className="overflow-hidden" ref={emblaRef}>
+        <div className="flex gap-5">
+          {items.map((product) => (
+            <Cards
+              className="flex-[0_0_82%] sm:flex-[0_0_46%] lg:flex-[0_0_31%]"
+              key={product.id}
+              item={product}
+            />
           ))}
         </div>
       </div>
-      <div className="flex items-center justify-center mt-4 gap-4">
-        <Button
-          className="w-[55px] h-[55px] rounded-[100%] bg-red-600 flex items-center justify-center"
-          onclick={scrollPrev}
-        >
-          <svg
-            width="40"
-            height="16"
-            viewBox="0 0 51 16"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path d="M50.5 13H10L24 3" stroke="white" strokeWidth="6" />
-          </svg>
-        </Button>
 
-        <Button
-          className="w-[55px] h-[55px] rounded-[100%] bg-red-600 flex items-center justify-center"
-          onclick={scrollNext}
-        >
-          <svg
-            width="40"
-            height="16"
-            viewBox="0 0 49 16"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+      {items.length > 3 && (
+        <div className="flex items-center justify-end mt-5 gap-2">
+          <button
+            type="button"
+            onClick={scrollPrev}
+            aria-label="Previous slide"
+            className="w-10 h-10 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-[#5B4EF5] hover:text-[#5B4EF5] flex items-center justify-center shadow-sm transition-colors"
           >
-            <path
-              d="M0 13C3.70732 13 28.2114 13 40 13L27.3171 3"
-              stroke="white"
-              strokeWidth="6"
-            />
-          </svg>
-        </Button>
-      </div>
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={scrollNext}
+            aria-label="Next slide"
+            className="w-10 h-10 rounded-full bg-[#5B4EF5] text-white hover:bg-[#493CE0] flex items-center justify-center shadow-sm transition-colors"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,26 +1,26 @@
 import React from "react";
 import { cookies } from "next/headers";
 import { getCart } from "@/app/_actions/cart";
-import Button from "../ui/button";
 import Link from "next/link";
 import CartLineItems from "./cardLineItems";
-import { Store } from "lucide-react";
+import { ShoppingBag, Store } from "lucide-react";
 import SideCartCta from "./side-cart-cta";
 
-type Props = {};
-
-const CartPreview = async (props: Props) => {
+const CartPreview = async () => {
   const cookieStore = await cookies();
   const cartId = cookieStore.get("cartId")?.value;
   const [cartItems, cartItemsDetails, uniqueSellerId] = await getCart(cartId);
 
   return (
-    <div className="w-full text-black">
+    <div className="w-full text-slate-900">
       {cartItemsDetails.length ? (
-        <div className="mt-4">
+        <div className="mt-4 space-y-4">
           {uniqueSellerId.map((seller) => (
-            <div key={seller} className="shadow-lg mt-2 p-2 rounded-md">
-              <div className="mb-4">
+            <div
+              key={seller}
+              className="border border-slate-200/80 rounded-2xl p-3.5 bg-[#F8F9FB]"
+            >
+              <div className="space-y-2.5">
                 <CartLineItems
                   cartItems={cartItems}
                   products={
@@ -31,28 +31,42 @@ const CartPreview = async (props: Props) => {
                 />
               </div>
 
-              <div className="flex mt-4 gap-4 items-center px-4 py-1 bg-slate-800 rounded-md">
-                <span className="flex gap-1 items-center text-white">
-                  <Store size={15} />
-                  Seller
-                </span>
-                <span>
-                  {
-                    cartItemsDetails?.find((item) => item.sellerId === seller)
-                      ?.seller.name
-                  }
-                </span>
-                <Button className="ml-auto bg-white">
-                  <Link href={`/checkout/${seller}`}>Checkout</Link>
-                </Button>
+              <div className="flex mt-3 gap-3 items-center justify-between px-3 py-2 bg-white border border-slate-200/70 rounded-xl">
+                <div className="flex items-center gap-1.5 text-xs text-slate-600 min-w-0">
+                  <Store size={14} className="text-[#5B4EF5] shrink-0" />
+                  <span className="truncate font-medium text-slate-800">
+                    {cartItemsDetails?.find((item) => item.sellerId === seller)
+                      ?.seller.name || "Store"}
+                  </span>
+                </div>
+                <Link
+                  href={`/checkout/${seller}`}
+                  className="px-3.5 py-1.5 rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                >
+                  Checkout
+                </Link>
               </div>
             </div>
           ))}
           <SideCartCta />
         </div>
       ) : (
-        <div className="flex-1">
-          <h1 className="font-koulen ">ADD ITEMS TO CART</h1>
+        <div className="py-16 flex flex-col items-center justify-center text-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-[#EEF0FF] text-[#5B4EF5] flex items-center justify-center">
+            <ShoppingBag size={20} />
+          </div>
+          <p className="font-display font-semibold text-base text-slate-900">
+            Your cart is empty
+          </p>
+          <p className="text-xs text-slate-500 max-w-[220px]">
+            Browse the marketplace and tap any price button to add items.
+          </p>
+          <Link
+            href="/products"
+            className="mt-2 px-4 py-2 rounded-full bg-[#5B4EF5] text-white text-xs font-semibold hover:bg-[#493CE0] transition-colors"
+          >
+            Browse products
+          </Link>
         </div>
       )}
     </div>

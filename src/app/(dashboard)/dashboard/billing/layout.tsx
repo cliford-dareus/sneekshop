@@ -1,4 +1,3 @@
-import Button from "@/components/ui/button";
 import Link from "next/link";
 import React, { ReactNode } from "react";
 
@@ -8,15 +7,18 @@ type Props = {
 
 const SubscriptionLayout = ({ children }: Props) => {
   return (
-    <div className="mt-5">
-      <header className="">
-        <div className="flex gap-4 items-center border-b border-slate-600">
-          <Link href="/dashboard/billing">Overview</Link>
-          <Link href="billing/plans">Plans</Link>
-          <Link href="billing/invoice">Invoices</Link>
+    <div>
+      <header className="border-b border-slate-200 pb-3 mb-6">
+        <div className="flex gap-6 items-center text-sm font-medium text-slate-600">
+          <Link href="/dashboard/billing" className="hover:text-[#5B4EF5] transition-colors">
+            Overview
+          </Link>
+          <Link href="/dashboard/billing/plans" className="hover:text-[#5B4EF5] transition-colors">
+            Plans
+          </Link>
         </div>
       </header>
-      <main className="">{children}</main>
+      <main>{children}</main>
     </div>
   );
 };
