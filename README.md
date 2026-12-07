@@ -57,7 +57,7 @@ npm install
 cp .env.example .env
 ```
 
-Fill in `DATABASE_URL`, NextAuth secrets, Stripe keys, and UploadThing credentials.
+Fill in `DATABASE_URL`, NextAuth secrets, Stripe keys, and UploadThing credentials. The MongoDB URL must include a database name in its path (for example, `/sneekshop` before any query parameters). For Atlas, use a database user created under Database Access (not your Atlas website login), include `authSource=admin`, and percent-encode any reserved characters in the username or password.
 
 ### 3. Database
 

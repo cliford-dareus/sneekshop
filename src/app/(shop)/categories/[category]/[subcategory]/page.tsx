@@ -6,19 +6,20 @@ import { MoveRight } from "lucide-react";
 import React from "react";
 
 type subCategoryPageProps = {
-  params: {
+  params: Promise<{
     category: Product["category"];
     subcategory: string;
-  };
-  searchParams: {
+  }>;
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 };
 
 const Page = async ({ params, searchParams }: subCategoryPageProps) => {
-  const { page, per_page, sort, price_range } = searchParams ?? {};
-  const categories = params.category.toLocaleUpperCase();
-  const subcategories = params.subcategory;
+  const [{ category, subcategory }, { page, per_page, sort, price_range }] =
+    await Promise.all([params, searchParams]);
+  const categories = category.toLocaleUpperCase();
+  const subcategories = subcategory;
   const orderBy = formatSortQuery(sort);
 
   const limit = typeof per_page === "string" ? parseInt(per_page) : 8;
@@ -40,12 +41,12 @@ const Page = async ({ params, searchParams }: subCategoryPageProps) => {
     <div className="text-white container mx-auto py-4">
       <div className="flex items-center gap-4">
         <h1 className="font-koulen text-3xl text-slate-300">
-          {params.category}
+          {category}
         </h1>
         <MoveRight />
         <p className="font-semibold">
-          {params.subcategory.slice(0, 1).toLocaleUpperCase() +
-            params.subcategory.slice(1)}
+          {subcategory.slice(0, 1).toLocaleUpperCase() +
+            subcategory.slice(1)}
         </p>
       </div>
       <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit.</p>

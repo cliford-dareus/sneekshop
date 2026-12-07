@@ -158,7 +158,6 @@ const CreateProductForm = ({ sellerId }: Props) => {
             multiple
             {...form.register("color")}
             name="color"
-            placeholder="Choose a color"
           >
             <optgroup>
               {productsColors.map((color) => (

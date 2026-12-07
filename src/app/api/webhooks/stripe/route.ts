@@ -1,12 +1,11 @@
 import Stripe from "stripe";
 import prisma from "@/libs/prismaDB";
 import { stripe } from "@/libs/stripe";
-import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   const body = await req.text();
-  const signature = headers().get("Stripe-Signature") ?? "";
+  const signature = req.headers.get("Stripe-Signature") ?? "";
   const webhookendpoint = process.env.STRIPE_WEB_HOOK_SECRET_KEY ?? "";
 
   let event: Stripe.Event;
@@ -53,15 +52,15 @@ export async function POST(req: Request) {
     }
 
     case "invoice.payment_succeeded": {
-      const session = event.data.object as Stripe.Checkout.Session;
+      const invoice = event.data.object as Stripe.Invoice;
+      const subscriptionId =
+        typeof invoice.subscription === "string"
+          ? invoice.subscription
+          : invoice.subscription?.id;
 
-      if (!session?.metadata?.userId) {
-        return NextResponse.json({ status: 200, message: "failed" });
-      }
+      if (!subscriptionId) break;
 
-      const subscription = await stripe.subscriptions.retrieve(
-        session.subscription as string
-      );
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
       // Update the price id and set the new period end.
       await prisma.user_subscription.update({
         where: {
@@ -105,7 +104,10 @@ export async function POST(req: Request) {
           const clientId = JSON.parse(paymentIntent.metadata.userId as string);
 
           if (!clientId) {
-            return new Error("ClientId not parse.");
+            return NextResponse.json(
+              { error: "ClientId not parse." },
+              { status: 400 }
+            );
           }
 
           // create an order

@@ -2,11 +2,12 @@ import { searchProducts } from "@/app/_actions/search";
 import Cards from "@/components/ui/cards";
 
 type Props = {
-  searchParams: { q?: string };
+  searchParams: Promise<{ q?: string }>;
 };
 
 export default async function SearchPage({ searchParams }: Props) {
-  const query = searchParams.q || "";
+  const { q } = await searchParams;
+  const query = q || "";
   const results = query ? await searchProducts(query) : [];
 
   return (

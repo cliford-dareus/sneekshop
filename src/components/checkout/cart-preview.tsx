@@ -10,7 +10,7 @@ import SideCartCta from "./side-cart-cta";
 type Props = {};
 
 const CartPreview = async (props: Props) => {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const cartId = cookieStore.get("cartId")?.value;
   const [cartItems, cartItemsDetails, uniqueSellerId] = await getCart(cartId);
 

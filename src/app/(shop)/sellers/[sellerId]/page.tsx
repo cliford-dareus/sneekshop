@@ -3,11 +3,12 @@ import prisma from "@/libs/prismaDB";
 import Cards from "@/components/ui/cards";
 import Image from "next/image";
 
-type Props = { params: { sellerId: string } };
+type Props = { params: Promise<{ sellerId: string }> };
 
 export default async function SellerPage({ params }: Props) {
+  const { sellerId } = await params;
   const seller = await prisma.user.findUnique({
-    where: { id: params.sellerId },
+    where: { id: sellerId },
     select: {
       id: true,
       name: true,
@@ -49,7 +50,7 @@ export default async function SellerPage({ params }: Props) {
 
       {seller.product.length === 0 && (
         <p className="text-slate-500 text-center py-12">
-          This seller hasn't listed any products yet.
+          This seller hasn&apos;t listed any products yet.
         </p>
       )}
     </section>

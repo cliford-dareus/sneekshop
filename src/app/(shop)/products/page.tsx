@@ -4,14 +4,14 @@ import { formatSortQuery } from "@/config/products";
 import { Product } from "@prisma/client";
 
 type Props = {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 };
 
 const Products = async ({ searchParams }: Props) => {
   const { page, per_page, sort, categories, subcategories, price_range } =
-    searchParams ?? {};
+    await searchParams;
 
   const limit = typeof per_page === "string" ? parseInt(per_page) : 8;
   const offset = typeof page === "string" ? (parseInt(page) - 1) * limit : 0;

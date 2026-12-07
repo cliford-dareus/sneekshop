@@ -1,7 +1,7 @@
 import {
   NextAuthSession,
   authOptions,
-} from "@/app/api/auth/[...nextauth]/route";
+} from "@/config/auth";
 import CreateProductForm from "@/components/forms/createProductForm";
 import { getServerSession } from "next-auth";
 import React from "react";

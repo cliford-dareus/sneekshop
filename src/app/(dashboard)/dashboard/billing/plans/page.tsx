@@ -2,7 +2,7 @@ import { getUserSubscriptionPlan } from "@/app/_actions/stripe";
 import {
   NextAuthSession,
   authOptions,
-} from "@/app/api/auth/[...nextauth]/route";
+} from "@/config/auth";
 import SubscribeBtn from "@/components/billing/subscribe-btn";
 import { subscriptionPlans } from "@/config/subscription-plans";
 import { Check } from "lucide-react";

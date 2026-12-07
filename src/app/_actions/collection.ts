@@ -25,6 +25,13 @@ export const getCollections = async (input: {
     return [collections, len];
 };
 
+export const getCollection = async (id: string) => {
+    return prisma.collection.findUnique({
+        where: { id },
+        include: { products: true },
+    });
+};
+
 export const getSellerStoreCollections = async (input: {
     sellerId: string;
     limit: number;

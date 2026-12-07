@@ -1,7 +1,7 @@
 import {
   NextAuthSession,
   authOptions,
-} from "@/app/api/auth/[...nextauth]/route";
+} from "@/config/auth";
 import Link from "next/link";
 import Button from "@/components/ui/button";
 import { getServerSession } from "next-auth";
@@ -11,9 +11,9 @@ import ProductItems from "@/components/productItems";
 import { Product } from "@prisma/client";
 
 type Props = {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 };
 
 const page = async ({ searchParams }: Props) => {
@@ -26,7 +26,7 @@ const page = async ({ searchParams }: Props) => {
     price_range,
     store_ids,
     store_page,
-  } = searchParams ?? {};
+  } = await searchParams;
 
   const session: NextAuthSession | null = await getServerSession(authOptions);
   const subscriptionPlan = await getUserSubscriptionPlan(session);

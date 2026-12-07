@@ -1,7 +1,7 @@
 import {
   NextAuthSession,
   authOptions,
-} from "@/app/api/auth/[...nextauth]/route";
+} from "@/config/auth";
 import Link from "next/link";
 import Button from "@/components/ui/button";
 import { getServerSession } from "next-auth";
@@ -12,13 +12,13 @@ import { getSellerStoreCollections } from "@/app/_actions/collection";
 import { CollectionWithProduct } from "@/libs/type";
 
 type Props = {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 };
 
 const page = async ({ searchParams }: Props) => {
-  const { page, per_page, sort } = searchParams ?? {};
+  const { page, per_page, sort } = await searchParams;
 
   const session: NextAuthSession | null = await getServerSession(authOptions);
   const subscriptionPlan = await getUserSubscriptionPlan(session);

@@ -1,10 +1,13 @@
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import {
+  NextAuthSession,
+  authOptions,
+} from "@/config/auth";
 import prisma from "@/libs/prismaDB";
 import { redirect } from "next/navigation";
 
 export default async function SalesPage() {
-  const session = await getServerSession(authOptions);
+  const session: NextAuthSession | null = await getServerSession(authOptions);
   if (!session?.user?.id) {
     redirect("/signin");
   }

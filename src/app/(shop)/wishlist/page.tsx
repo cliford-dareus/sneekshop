@@ -1,6 +1,6 @@
 import { getWishlist } from "@/app/_actions/wishlist";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/config/auth";
 import { redirect } from "next/navigation";
 import Cards from "@/components/ui/cards";
 import Link from "next/link";

@@ -9,7 +9,7 @@ import CartLineItems from "@/components/checkout/cardLineItems";
 type Props = {};
 
 const Cart = async ({ }: Props) => {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const cartId = cookieStore.get("cartId")?.value;
     const [cartItems, cartItemsDetails, uniqueSellerId] = await getCart(cartId);
 

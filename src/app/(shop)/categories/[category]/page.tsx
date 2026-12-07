@@ -5,17 +5,18 @@ import { Product } from "@prisma/client";
 import React from "react";
 
 type CategoryPageProps = {
-  params: {
+  params: Promise<{
     category: Product["category"];
-  };
-  searchParams: {
+  }>;
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 };
 
 const Page = async ({ params, searchParams }: CategoryPageProps) => {
-  const { page, per_page, sort, price_range } = searchParams ?? {};
-  const categories = params.category.toLocaleUpperCase();
+  const [{ category }, { page, per_page, sort, price_range }] =
+    await Promise.all([params, searchParams]);
+  const categories = category.toLocaleUpperCase();
   const orderBy = formatSortQuery(sort);
 
   const limit = typeof per_page === "string" ? parseInt(per_page) : 8;
@@ -33,7 +34,7 @@ const Page = async ({ params, searchParams }: CategoryPageProps) => {
   const pageCount = Math.ceil((len as number) / limit);
   return (
     <div className="container mx-auto py-4">
-      <h1 className="font-koulen text-3xl">{params.category}</h1>
+      <h1 className="font-koulen text-3xl">{category}</h1>
       <p>Lorem ipsum dolor, sit amet consectetur adipisicing.</p>
       <ProductItems items={items as Product[]} pageCount={pageCount} />
     </div>

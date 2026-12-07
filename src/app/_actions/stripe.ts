@@ -4,7 +4,7 @@ import { stripe } from "@/libs/stripe";
 import prisma from "@/libs/prismaDB";
 import { subscriptionPlans } from "@/config/subscription-plans";
 import { cookies } from "next/headers";
-import { NextAuthSession, authOptions } from "../api/auth/[...nextauth]/route";
+import { NextAuthSession, authOptions } from "@/config/auth";
 import { getServerSession } from "next-auth";
 import { ProductWithQuantityAndSeller } from "./cart";
 import { calculateOrderAmount } from "@/libs/checkout";
@@ -37,6 +37,7 @@ export const manageStripeSubscriptionAction = async ({
     });
 
     return { url: stripeSession.url };
+  }
 };
 
 // GET SUBSCRIPTION PLAN
@@ -95,21 +96,23 @@ export const getSubscriptionInvoices = async (userId: string) => {
         return [];
     }
 
-    const subscriptionId = await prisma.user_subscription.findFirst({
+    const subscription = await prisma.user_subscription.findFirst({
         where: {
             userId: userId,
         },
-        select: {
-            stripeSubscriptionId: true,
-            stripePriceId: true,
-            stripeCustomerId: true,
-        },
+        select: { stripeCustomerId: true },
     });
 
-    return subscription.data;
-  }
+    if (!subscription?.stripeCustomerId) {
+        return [];
+    }
 
-  return [];
+    const invoices = await stripe.invoices.list({
+        customer: subscription.stripeCustomerId,
+        limit: 12,
+    });
+
+    return invoices.data;
 };
 
 // MANAGE SELLER STRIPE ACCOUNT
@@ -138,32 +141,12 @@ export const createSellerStripeAccount = async (sellerId: string) => {
         userId: subscription.userId,
       },
     });
+    throw new Error("Store already connected to Stripe.");
+  }
 
-    const subscription = await prisma.user_subscription.findFirst({
-        where: {
-            userId: sellerId,
-        },
-        select: {
-            stripeCurrentPeriodEnd: true,
-            userId: true,
-        },
-    });
-
-    if (isConnected && subscription) {
-        await prisma.user_subscription.update({
-            data: {
-                store_active: true,
-            },
-            where: {
-                userId: subscription.userId,
-            },
-        });
-        throw new Error("Store already connected to Stripe.");
-    }
-
-    if (account && !account.details_submitted) {
-        await stripe.accounts.del(account.id);
-    }
+  if (account && !account.details_submitted) {
+    await stripe.accounts.del(account.id);
+  }
 
     const stripeAccountId =
         payment?.stripeAccountId ?? (await createStripeAccount());
@@ -211,13 +194,8 @@ export const createSellerStripeAccount = async (sellerId: string) => {
 
 // GET SELLER STRIPE ACCOUNT
 export const getSellerStripeAccount = async (input: {
-<<<<<<< Updated upstream
   sellerId: string;
   retrieveAcc?: boolean;
-=======
-    sellerId: string;
-    retrieveAcc?: any;
->>>>>>> Stashed changes
 }) => {
     const retrieveAccount = input.retrieveAcc ?? true;
 
@@ -322,7 +300,7 @@ export const createPaymentIntent = async (item: {
             throw new Error("Stripe account not found.");
         }
 
-        const cartId = cookies().get("cartId")?.value;
+        const cartId = (await cookies()).get("cartId")?.value;
 
         const checkoutItems = item.cartLineItems.map((lineItem) => ({
             productId: lineItem.id,
@@ -366,6 +344,7 @@ export const createPaymentIntent = async (item: {
 
           return { clientSecret: cart.clientstripesecret };
         }
+      }
     }
 
     const paymentIntent = await stripe.paymentIntents.create(
@@ -404,7 +383,7 @@ export const createPaymentIntent = async (item: {
 
 // GET PAYMENT INTENT (by cart cookie)
 export const getPaymentIntent = async () => {
-  const cartId = cookies().get("cartId")?.value;
+  const cartId = (await cookies()).get("cartId")?.value;
   if (!cartId) return null;
 
   const cart = await prisma.carts.findUnique({

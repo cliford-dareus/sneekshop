@@ -1,6 +1,6 @@
 import React, { ReactNode } from "react";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/config/auth";
 import { redirect } from "next/navigation";
 import Siteheader from "@/components/layouts/siteheader";
 import Sitefooter from "@/components/layouts/sitefooter";

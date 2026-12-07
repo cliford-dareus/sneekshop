@@ -2,7 +2,7 @@
 
 import prisma from "@/libs/prismaDB";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../api/auth/[...nextauth]/route";
+import { authOptions } from "@/config/auth";
 import { revalidatePath } from "next/cache";
 
 export async function toggleWishlist(productId: string) {

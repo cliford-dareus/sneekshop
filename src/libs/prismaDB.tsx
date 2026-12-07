@@ -14,7 +14,7 @@ interface CustomNodeJsGlobal extends NodeJS.Global {
 // Prevent multiple instances of PrismaClient in development
 declare const global: CustomNodeJsGlobal;
 
-const client = global.prisma || new PrismaClient();
-if (process.env.NODE_ENV === "development") global.prisma = client;
+const prisma = global.prisma || new PrismaClient();
+if (process.env.NODE_ENV === "development") global.prisma = prisma;
 
-export default client;
+export default prisma;

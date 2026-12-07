@@ -1,5 +1,5 @@
 import { createUploadthing, type FileRouter } from "uploadthing/next";
-import { authOptions } from "../auth/[...nextauth]/route";
+import { authOptions } from "@/config/auth";
 import { getServerSession } from "next-auth";
 
 const f = createUploadthing();

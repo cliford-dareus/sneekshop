@@ -5,7 +5,7 @@ import {
 import {
   NextAuthSession,
   authOptions,
-} from "@/app/api/auth/[...nextauth]/route";
+} from "@/config/auth";
 import ActiveStoreBtn from "@/components/billing/active_store-btn";
 import Button from "@/components/ui/button";
 import { getServerSession } from "next-auth";

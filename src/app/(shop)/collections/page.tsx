@@ -7,13 +7,13 @@ import Image from "next/image";
 import React from "react";
 
 type Props = {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 };
 
 const CollectionsPage = async ({ searchParams }: Props) => {
-  const { page, per_page, sort } = searchParams ?? {};
+  const { page, per_page, sort } = await searchParams;
 
   const limit = typeof per_page === "string" ? parseInt(per_page) : 8;
   const offset = typeof page === "string" ? (parseInt(page) - 1) * limit : 0;

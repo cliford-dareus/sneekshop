@@ -3,10 +3,9 @@ import Cards from "@/components/ui/cards";
 import { MoveRight } from "lucide-react";
 import React from "react";
 
-type Props = {};
-
-const Page = async({ params }: { params: { id: string } }) => {
-  const collection = await getCollection(params.id)
+const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id } = await params;
+  const collection = await getCollection(id);
 
   return (
     <div className="text-white py-4">

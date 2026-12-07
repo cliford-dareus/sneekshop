@@ -8,12 +8,13 @@ import { getProductReviews, getAverageRating } from "@/app/_actions/review";
 import { isInWishlist, toggleWishlist } from "@/app/_actions/wishlist";
 
 type Props = {
-  params: { product: string };
+  params: Promise<{ product: string }>;
 };
 
 export default async function ProductPage({ params }: Props) {
+  const { product: productId } = await params;
   const product = await prisma.product.findUnique({
-    where: { id: params.product },
+    where: { id: productId },
     include: {
       seller: {
         select: { id: true, name: true, image: true },

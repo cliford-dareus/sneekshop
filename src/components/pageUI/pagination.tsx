@@ -1,6 +1,5 @@
 import { useMemo, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AppRouterInstance } from "next/dist/shared/lib/app-router-context";
 import Button from "../ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -10,7 +9,7 @@ type Props = {
   per_page?: string;
   sort: string;
   createQueryString: (params: Record<string, string | number | null>) => string;
-  router: AppRouterInstance;
+  router: ReturnType<typeof useRouter>;
   pathname: string;
   isPending: boolean;
   startTransition: React.TransitionStartFunction;

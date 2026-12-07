@@ -6,21 +6,21 @@ import { revalidatePath } from "next/cache";
 import type { CartItems } from "@/libs/type";
 
 function parseCartItems(raw: unknown): CartItems[] {
-  if (!raw) return [];
-  try {
-    const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is CartItems =>
-        item &&
-        typeof item === "object" &&
-        typeof item.id === "string" &&
-        typeof item.quantity === "number" &&
-        item.quantity > 0
-    );
-  } catch {
-    return [];
-  }
+    if (!raw) return [];
+    try {
+        const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(
+            (item): item is CartItems =>
+                item &&
+                typeof item === "object" &&
+                typeof item.id === "string" &&
+                typeof item.quantity === "number" &&
+                item.quantity > 0
+        );
+    } catch {
+        return [];
+    }
 }
 
 /**
@@ -28,150 +28,150 @@ function parseCartItems(raw: unknown): CartItems[] {
  * Validates quantity and product existence + inventory when possible.
  */
 export const addToCart = async (item: CartItems) => {
-  if (!item?.id || typeof item.quantity !== "number" || item.quantity < 1) {
-    throw new Error("Invalid cart item");
-  }
+    if (!item?.id || typeof item.quantity !== "number" || item.quantity < 1) {
+        throw new Error("Invalid cart item");
+    }
 
-  // Basic product + inventory check
-  const product = await prisma.product.findUnique({
-    where: { id: item.id },
-    select: { id: true, inventory: true },
-  });
-
-  if (!product) {
-    throw new Error("Product not found");
-  }
-
-  if (product.inventory < item.quantity) {
-    throw new Error("Not enough inventory");
-  }
-
-  const cookieStore = cookies();
-  const cartId = cookieStore.get("cartId")?.value;
-
-  if (cartId) {
-    const existingCart = await prisma.carts.findUnique({
-      where: { id: cartId },
+    // Basic product + inventory check
+    const product = await prisma.product.findUnique({
+        where: { id: item.id },
+        select: { id: true, inventory: true },
     });
 
-    if (!existingCart) {
-      // Stale cookie — create a fresh cart
-      const newCart = await prisma.carts.create({
+    if (!product) {
+        throw new Error("Product not found");
+    }
+
+    if (product.inventory < item.quantity) {
+        throw new Error("Not enough inventory");
+    }
+
+    const cookieStore = await cookies();
+    const cartId = cookieStore.get("cartId")?.value;
+
+    if (cartId) {
+        const existingCart = await prisma.carts.findUnique({
+            where: { id: cartId },
+        });
+
+        if (!existingCart) {
+            // Stale cookie — create a fresh cart
+            const newCart = await prisma.carts.create({
+                data: { items: JSON.stringify([item]) },
+            });
+            cookieStore.set("cartId", String(newCart.id));
+            revalidatePath("/");
+            return;
+        }
+
+        const items = parseCartItems(existingCart.items);
+        const existing = items.find((i) => i.id === item.id);
+        const others = items.filter((i) => i.id !== item.id);
+
+        const newQuantity = existing
+            ? existing.quantity + item.quantity
+            : item.quantity;
+
+        if (product.inventory < newQuantity) {
+            throw new Error("Not enough inventory");
+        }
+
+        await prisma.carts.update({
+            where: { id: cartId },
+            data: {
+                items: JSON.stringify([
+                    ...others,
+                    { id: item.id, quantity: newQuantity },
+                ]),
+            },
+        });
+        revalidatePath("/");
+        return;
+    }
+
+    // No cart yet
+    const newCart = await prisma.carts.create({
         data: { items: JSON.stringify([item]) },
-      });
-      cookieStore.set("cartId", String(newCart.id));
-      revalidatePath("/");
-      return;
-    }
-
-    const items = parseCartItems(existingCart.items);
-    const existing = items.find((i) => i.id === item.id);
-    const others = items.filter((i) => i.id !== item.id);
-
-    const newQuantity = existing
-      ? existing.quantity + item.quantity
-      : item.quantity;
-
-    if (product.inventory < newQuantity) {
-      throw new Error("Not enough inventory");
-    }
-
-    await prisma.carts.update({
-      where: { id: cartId },
-      data: {
-        items: JSON.stringify([
-          ...others,
-          { id: item.id, quantity: newQuantity },
-        ]),
-      },
     });
+    cookieStore.set("cartId", String(newCart.id));
     revalidatePath("/");
-    return;
-  }
-
-  // No cart yet
-  const newCart = await prisma.carts.create({
-    data: { items: JSON.stringify([item]) },
-  });
-  cookieStore.set("cartId", String(newCart.id));
-  revalidatePath("/");
 };
 
 /** Get cart items + product details + unique seller IDs */
 export const getCart = async (cartId: string | undefined) => {
-  if (!cartId) {
-    return [[], [], []] as [CartItems[], Awaited<ReturnType<typeof getCartItemsDetails>>, string[]];
-  }
+    if (!cartId) {
+        return [[], [], []] as [CartItems[], Awaited<ReturnType<typeof getCartItemsDetails>>, string[]];
+    }
 
-  const cart = await prisma.carts.findUnique({
-    where: { id: cartId },
-    select: { id: true, items: true },
-  });
+    const cart = await prisma.carts.findUnique({
+        where: { id: cartId },
+        select: { id: true, items: true },
+    });
 
-  if (!cart) {
-    return [[], [], []];
-  }
+    if (!cart) {
+        return [[], [], []];
+    }
 
-  const cartItems = parseCartItems(cart.items);
-  const cartItemsDetails = await getCartItemsDetails(cartId, cartItems);
+    const cartItems = parseCartItems(cart.items);
+    const cartItemsDetails = await getCartItemsDetails(cartId, cartItems);
 
-  const uniqueSellerId = [
-    ...new Set(cartItemsDetails.map((item) => item.seller.id)),
-  ];
+    const uniqueSellerId = Array.from(
+        new Set(cartItemsDetails.map((item) => item.seller.id))
+    );
 
-  return [cartItems, cartItemsDetails, uniqueSellerId] as const;
+    return [cartItems, cartItemsDetails, uniqueSellerId] as const;
 };
 
 /** Get line items for a specific seller (used at checkout) */
 export const getCartLineItems = async (sellerId: string) => {
-  const cartId = cookies().get("cartId")?.value;
-  if (!cartId) return [];
+    const cartId = (await cookies()).get("cartId")?.value;
+    if (!cartId) return [];
 
-  const cart = await prisma.carts.findUnique({
-    where: { id: cartId },
-    select: { items: true },
-  });
+    const cart = await prisma.carts.findUnique({
+        where: { id: cartId },
+        select: { items: true },
+    });
 
-  if (!cart) return [];
+    if (!cart) return [];
 
-  const cartItems = parseCartItems(cart.items);
-  const productIds = cartItems.map((item) => item.id);
-  if (productIds.length === 0) return [];
+    const cartItems = parseCartItems(cart.items);
+    const productIds = cartItems.map((item) => item.id);
+    if (productIds.length === 0) return [];
 
-  const uniqueProductIds = Array.from(new Set(productIds));
+    const uniqueProductIds = Array.from(new Set(productIds));
 
-  const products = await prisma.product.findMany({
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      category: true,
-      subCategory: true,
-      tags: true,
-      price: true,
-      inventory: true,
-      images: true,
-      sellerId: true,
-      seller: {
+    const products = await prisma.product.findMany({
         select: {
-          payment: true,
+            id: true,
+            title: true,
+            description: true,
+            category: true,
+            subCategory: true,
+            tags: true,
+            price: true,
+            inventory: true,
+            images: true,
+            sellerId: true,
+            seller: {
+                select: {
+                    payment: true,
+                },
+            },
         },
-      },
-    },
-    where: {
-      id: { in: uniqueProductIds },
-      sellerId: sellerId,
-    },
-  });
+        where: {
+            id: { in: uniqueProductIds },
+            sellerId: sellerId,
+        },
+    });
 
-  return products.map((product) => {
-    const quantity =
-      cartItems.find((item) => item.id === product.id)?.quantity ?? 0;
-    return {
-      ...product,
-      quantity,
-    };
-  });
+    return products.map((product) => {
+        const quantity =
+            cartItems.find((item) => item.id === product.id)?.quantity ?? 0;
+        return {
+            ...product,
+            quantity,
+        };
+    });
 };
 
 export type ProductWithQuantityAndSeller = Awaited<
@@ -180,68 +180,68 @@ export type ProductWithQuantityAndSeller = Awaited<
 
 /** Update quantity of an existing cart item (0 removes it) */
 export const updateCartItem = async (item: CartItems) => {
-  if (!item?.id || typeof item.quantity !== "number" || item.quantity < 0) {
-    throw new Error("Invalid cart item");
-  }
-
-  const cartId = cookies().get("cartId")?.value;
-  if (!cartId) return;
-
-  const cart = await prisma.carts.findUnique({
-    where: { id: cartId },
-  });
-  if (!cart) return;
-
-  const items = parseCartItems(cart.items);
-  const others = items.filter((i) => i.id !== item.id);
-
-  if (item.quantity > 0) {
-    // Optional: re-check inventory
-    const product = await prisma.product.findUnique({
-      where: { id: item.id },
-      select: { inventory: true },
-    });
-    if (product && product.inventory < item.quantity) {
-      throw new Error("Not enough inventory");
+    if (!item?.id || typeof item.quantity !== "number" || item.quantity < 0) {
+        throw new Error("Invalid cart item");
     }
 
-    await prisma.carts.update({
-      where: { id: cartId },
-      data: {
-        items: JSON.stringify([...others, { id: item.id, quantity: item.quantity }]),
-      },
-    });
-  } else {
-    await prisma.carts.update({
-      where: { id: cartId },
-      data: {
-        items: JSON.stringify(others),
-      },
-    });
-  }
+    const cartId = (await cookies()).get("cartId")?.value;
+    if (!cartId) return;
 
-  revalidatePath("/");
+    const cart = await prisma.carts.findUnique({
+        where: { id: cartId },
+    });
+    if (!cart) return;
+
+    const items = parseCartItems(cart.items);
+    const others = items.filter((i) => i.id !== item.id);
+
+    if (item.quantity > 0) {
+        // Optional: re-check inventory
+        const product = await prisma.product.findUnique({
+            where: { id: item.id },
+            select: { inventory: true },
+        });
+        if (product && product.inventory < item.quantity) {
+            throw new Error("Not enough inventory");
+        }
+
+        await prisma.carts.update({
+            where: { id: cartId },
+            data: {
+                items: JSON.stringify([...others, { id: item.id, quantity: item.quantity }]),
+            },
+        });
+    } else {
+        await prisma.carts.update({
+            where: { id: cartId },
+            data: {
+                items: JSON.stringify(others),
+            },
+        });
+    }
+
+    revalidatePath("/");
 };
 
 /** Clear all items from the current cart */
 export const clearCartActions = async () => {
-    const cartId = cookies().get("cartId")?.value;
+    const cartId = (await cookies()).get("cartId")?.value;
     if (!cartId) return;
 
-  const cart = await prisma.carts.findFirst({
-    where: { id: cartId },
-  });
+    const cart = await prisma.carts.findFirst({
+        where: { id: cartId },
+    });
 
-  if (!cart) {
-    throw new Error("Cart does not exist");
-  }
+    if (!cart) {
+        throw new Error("Cart does not exist");
+    }
 
-  await prisma.carts.update({
-    where: { id: cartId },
-    data: { items: JSON.stringify([]) },
-  });
+    await prisma.carts.update({
+        where: { id: cartId },
+        data: { items: JSON.stringify([]) },
+    });
 
-  revalidatePath("/");
+    revalidatePath("/");
 };
 
 /** Resolve product details for items currently in the cart */
@@ -249,20 +249,14 @@ export const getCartItemsDetails = async (
     cartId: string | undefined,
     cartItems: CartItems[]
 ) => {
-  if (!cartId || !cartItems.length) return [];
+    if (!cartId || !cartItems.length) return [];
 
-  const productIds = cartItems.map((item) => item.id);
-  if (!productIds.length) return [];
+    const productIds = cartItems.map((item) => item.id);
+    if (!productIds.length) return [];
 
-  const productDetails = await prisma.product.findMany({
-    where: {
-      id: { in: productIds },
-    },
-    include: {
-      seller: {
-        select: {
-          name: true,
-          id: true,
+    const productDetails = await prisma.product.findMany({
+        where: {
+            id: { in: productIds },
         },
         include: {
             seller: {
@@ -278,5 +272,5 @@ export const getCartItemsDetails = async (
 };
 
 export type CartItemsDetails = Awaited<
-  ReturnType<typeof getCartItemsDetails>
+    ReturnType<typeof getCartItemsDetails>
 >;

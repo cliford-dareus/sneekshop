@@ -10,13 +10,13 @@ import CheckoutProvider from "@/components/checkout/checkoutProvider";
 import CheckoutForm from "@/components/checkout/checkout-Form";
 
 type Props = {
-    params: {
+    params: Promise<{
         sellerId: string;
-    };
+    }>;
 };
 
 const Page = async ({ params }: Props) => {
-    const sellerId = params.sellerId;
+    const { sellerId } = await params;
     const accountId = await prisma.user_payment.findFirst({
         where: {
             userId: sellerId,

@@ -1,6 +1,6 @@
 import { getBuyerOrders } from "@/app/_actions/order";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/config/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
@@ -16,7 +16,7 @@ export default async function OrdersPage() {
 
       {orders.length === 0 ? (
         <div className="text-center py-16 text-slate-500">
-          <p>You haven't placed any orders yet.</p>
+          <p>You haven&apos;t placed any orders yet.</p>
           <Link href="/products" className="underline mt-4 inline-block">
             Start shopping
           </Link>
