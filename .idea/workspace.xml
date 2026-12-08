@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AirCodeReview"><![CDATA[{
+  "review": {
+    "session": {
+      "workspaceId": {
+        "value": "/home/sneek/WebstormProjects/sneekshop"
+      },
+      "localSessionIdentity": {
+        "projectDirectory": "/home/sneek/WebstormProjects/sneekshop",
+        "localSessionId": "local:ff117bfd-e00c-4b9f-a36b-4a313ab5d4ee"
+      }
+    },
+    "agentId": "junie"
+  }
+}]]></component>
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="fb3cbece-0fe4-4998-bd9c-1586baa925d7" name="Changes" comment="Upgrade to Next.js 15 and refresh dependencies&#10;&#10;Adopt async request APIs for cookies, route params, and search params; move auth imports to shared config. Fix Stripe promise initialization, add collection lookup, and configure MongoDB authSource. Update cart and checkout handling, review and seller/shop pages, pagination, Prisma setup, and project documentation." />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;cliford-dareus&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/cliford-dareus/sneekshop.git&quot;,
+    &quot;accountId&quot;: &quot;ea93d770-534e-424c-81e6-9de76eb1ccb8&quot;
+  }
+}</component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.000005613641956" />
+      <entry key="MS500" value="1.1783207619514642" />
+      <entry key="S2" value="3.101580681188432" />
+      <entry key="S5" value="4.869405266448798" />
+      <entry key="S10" value="5.802641219985001" />
+      <entry key="S30" value="6.566869884187777" />
+      <entry key="S60" value="6.778851953947222" />
+      <entry key="M2" value="6.888253668705048" />
+      <entry key="M5" value="6.955149459223733" />
+      <entry key="M10" value="7.035899883647357" />
+      <entry key="M15" value="7.45587593602648" />
+      <entry key="M30" value="10.980517700677487" />
+      <entry key="H1" value="18.873844847018407" />
+      <entry key="H2" value="27.64718413221578" />
+      <entry key="H4" value="34.713012608515804" />
+      <entry key="D1" value="48.85124871017263" />
+      <entry key="W1" value="54.77625497710017" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.0057241050037942325" />
+      <entry key="MS500" value="0.5294216418720188" />
+      <entry key="S2" value="2.8591717006461024" />
+      <entry key="S5" value="4.760546975237919" />
+      <entry key="S10" value="5.745705918940275" />
+      <entry key="S30" value="6.5472666050922586" />
+      <entry key="S60" value="6.768967311636753" />
+      <entry key="M2" value="6.883290201721518" />
+      <entry key="M5" value="6.953158936133477" />
+      <entry key="M10" value="7.034901463715514" />
+      <entry key="M15" value="7.455198409265502" />
+      <entry key="M30" value="10.9801240813418" />
+      <entry key="H1" value="18.87358253751813" />
+      <entry key="H2" value="27.647015199924304" />
+      <entry key="H4" value="34.71291213435767" />
+      <entry key="D1" value="48.85122528696478" />
+      <entry key="W1" value="54.77625117810568" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 0,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3NADFhiHnw1SesF0FmVMRIIP8fZ" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "git-widget-placeholder": "master",
+    "javascript.preferred.runtime.type.id": "node",
+    "js.debugger.nextJs.config.created.client": "true",
+    "js.debugger.nextJs.config.created.server": "true",
+    "last_opened_file_path": "/home/sneek/WebstormProjects/sneekshop",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "ts.external.directory.path": "/home/sneek/.local/share/JetBrains/Toolbox/apps/webstorm/plugins/javascript-plugin/jsLanguageServicesImpl/external"
+  }
+}]]></component>
+  <component name="ReactDesignerToolWindowState">
+    <option name="myId2Visible">
+      <map>
+        <entry key="com.intellij.reactbuddy.reactComponents" value="false" />
+        <entry key="com.intellij.reactbuddy.reactInspector" value="false" />
+        <entry key="com.intellij.reactbuddy.storybook" value="false" />
+      </map>
+    </option>
+  </component>
+  <component name="RunManager" selected="npm.Next.js: server-side">
+    <configuration name="Next.js: debug client-side" type="JavascriptDebugType" uri="http://localhost:3000/">
+      <method v="2" />
+    </configuration>
+    <configuration name="Next.js: server-side" type="js.build_tools.npm">
+      <package-json value="$PROJECT_DIR$/package.json" />
+      <command value="run" />
+      <scripts>
+        <script value="dev" />
+      </scripts>
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-WS-263.7307.202" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="fb3cbece-0fe4-4998-bd9c-1586baa925d7" name="Changes" comment="" />
+      <created>1796680875947</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796680875947</updated>
+      <workItem from="1796680877258" duration="68000" />
+      <workItem from="1796680967825" duration="8529000" />
+    </task>
+    <task id="LOCAL-00001" summary="Upgrade to Next.js 15 and refresh dependencies&#10;&#10;Adopt async request APIs for cookies, route params, and search params; move auth imports to shared config. Fix Stripe promise initialization, add collection lookup, and configure MongoDB authSource. Update cart and checkout handling, review and seller/shop pages, pagination, Prisma setup, and project documentation.">
+      <option name="closed" value="true" />
+      <created>1796683611072</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1796683611072</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Upgrade to Next.js 15 and refresh dependencies&#10;&#10;Adopt async request APIs for cookies, route params, and search params; move auth imports to shared config. Fix Stripe promise initialization, add collection lookup, and configure MongoDB authSource. Update cart and checkout handling, review and seller/shop pages, pagination, Prisma setup, and project documentation." />
+    <option name="LAST_COMMIT_MESSAGE" value="Upgrade to Next.js 15 and refresh dependencies&#10;&#10;Adopt async request APIs for cookies, route params, and search params; move auth imports to shared config. Fix Stripe promise initialization, add collection lookup, and configure MongoDB authSource. Update cart and checkout handling, review and seller/shop pages, pagination, Prisma setup, and project documentation." />
+  </component>
+</project>
