@@ -67,6 +67,7 @@ const Page = async ({ params }: Props) => {
               cartItems={cartLineItems.map((item) => ({
                 id: item.id,
                 quantity: item.quantity,
+                size: item.size,
               }))}
               products={cartLineItems}
             />

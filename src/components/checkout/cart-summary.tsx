@@ -23,6 +23,7 @@ const CartSummary = ({ cartItems, cartItemsDetails }: Props) => {
             title: cartItemsDetails[i].title,
             price: cartItemsDetails[i].price * cartItems[j].quantity,
             quantity: cartItems[j].quantity,
+            size: cartItems[j].size,
           });
         }
       }
@@ -44,13 +45,15 @@ const CartSummary = ({ cartItems, cartItemsDetails }: Props) => {
       <div className="space-y-2">
         {itemsInCartWithQuantity.map((item) => (
           <div
-            key={item.id}
+            key={`${item.id}-${item.size ?? "one-size"}`}
             className="flex items-center gap-3 w-full text-sm text-slate-700"
           >
             <span className="text-xs font-semibold text-slate-400 tabular-nums">
               {item.quantity}x
             </span>
-            <p className="truncate flex-1">{item.title}</p>
+            <p className="truncate flex-1">
+              {item.title}{item.size ? ` · ${item.size}` : ""}
+            </p>
             <p className="font-semibold text-slate-900 tabular-nums">
               ${item.price.toFixed(2)}
             </p>

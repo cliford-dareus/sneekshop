@@ -125,6 +125,14 @@ export const isProductUnique = async (input: {
 export const createProduct = async (
     input: CreateProductProp & { color: string | string[] }
 ) => {
+    const sizes = input.sizes ?? [];
+    if (sizes.some((size) => !Object.values($Enums.Size).includes(size))) {
+        throw new Error("Invalid product size");
+    }
+    if (!Object.values($Enums.DeliveryOption).includes(input.delivery)) {
+        throw new Error("Invalid delivery option");
+    }
+
     const isProductExist = await prisma.product.findFirst({
         where: {
             title: input.title,
@@ -146,6 +154,8 @@ export const createProduct = async (
             tags: input.tags,
             sellerId: input.sellerId,
             images: input.images ?? JSON.stringify([]),
+            sizes,
+            delivery: input.delivery,
         },
     });
 };

@@ -4,7 +4,11 @@ import Input from "../ui/input";
 import { useForm } from "react-hook-form";
 import Label from "../ui/label";
 import { $Enums, Prisma } from "@prisma/client";
-import { getSubCategories, productsColors } from "@/config/products";
+import {
+  getSubCategories,
+  productsColors,
+  productsSizes,
+} from "@/config/products";
 import ImagesFilesInput from "../images_files_input";
 import { FileWithPreview } from "@/libs/type";
 import { generateReactHelpers } from "@uploadthing/react/hooks";
@@ -26,6 +30,8 @@ export interface InputProps {
   color: string | string[];
   images: File[];
   inventory: number;
+  sizes: $Enums.Size[];
+  delivery: $Enums.DeliveryOption;
 }
 
 const { useUploadThing } = generateReactHelpers<OurFileRouter>();
@@ -36,6 +42,8 @@ const CreateProductForm = ({ sellerId }: Props) => {
   const form = useForm<InputProps>({
     defaultValues: {
       category: "CLOTHING",
+      sizes: [],
+      delivery: "STANDARD",
     },
   });
 
@@ -153,6 +161,37 @@ const CreateProductForm = ({ sellerId }: Props) => {
               errors={form.formState.errors}
             />
           </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label name="Available sizes" />
+          <div className="flex flex-wrap gap-2">
+            {productsSizes.map((size) => (
+              <label
+                key={size}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700"
+              >
+                <input
+                  type="checkbox"
+                  value={size}
+                  className="accent-[#5B4EF5]"
+                  {...form.register("sizes")}
+                />
+                {size}
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col">
+          <Label name="Delivery option" />
+          <select
+            className="text-slate-900 bg-[#F8F9FB] border border-slate-200 px-3.5 py-2.5 mt-1 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#5B4EF5]/30"
+            {...form.register("delivery")}
+          >
+            <option value="STANDARD">Standard shipping</option>
+            <option value="PICKUP">Pickup</option>
+          </select>
         </div>
 
         <div className="flex flex-col">

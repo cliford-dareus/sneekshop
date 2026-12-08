@@ -7,7 +7,7 @@ export async function POST(request: NextRequest){
     const { name, email, password } = body;
 
     if(!name || !email || !password){
-        return new NextResponse('Missing Fields', { status: 400})
+        return NextResponse.json({ error: 'Missing Fields' }, { status: 400})
     }
 
     const alreadyExist = await prisma.user.findUnique({
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest){
     })
 
     if(alreadyExist){
-        return new NextResponse('Email already Exists')
+        return NextResponse.json({ error: 'Email already Exists' }, { status: 409})
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -27,8 +27,13 @@ export async function POST(request: NextRequest){
             name,
             email,
             hashedPassword,
-        }
+        },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+        },
     })
 
-    return NextResponse.json(user)
+    return NextResponse.json(user, { status: 201 })
 }

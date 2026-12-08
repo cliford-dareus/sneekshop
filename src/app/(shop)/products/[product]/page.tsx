@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import prisma from "@/libs/prismaDB";
-import { addToCart } from "@/app/_actions/cart";
 import { getProductReviews, getAverageRating } from "@/app/_actions/review";
 import { isInWishlist, toggleWishlist } from "@/app/_actions/wishlist";
-import { ArrowLeft, Heart, ShoppingBag, Star, Store } from "lucide-react";
+import { ArrowLeft, Heart, Star, Store } from "lucide-react";
+import ProductPurchaseOptions from "@/components/product-purchase-options";
 
 type Props = {
   params: Promise<{ product: string }>;
@@ -136,26 +136,20 @@ export default async function ProductPage({ params }: Props) {
             {product.description}
           </p>
 
-          <div className="mt-7 flex items-center gap-3">
-            <form
-              className="flex-1"
-              action={async () => {
-                "use server";
-                await addToCart({ id: product.id, quantity: 1 });
-              }}
-            >
-              <button
-                type="submit"
-                disabled={product.inventory < 1}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#5B4EF5] hover:bg-[#493CE0] text-white font-semibold text-sm shadow-[0_6px_20px_rgba(91,78,245,0.28)] transition-all disabled:opacity-50"
-              >
-                <ShoppingBag size={17} />
-                <span>
-                  {product.inventory < 1 ? "Out of stock" : "Add to Cart"}
-                </span>
-              </button>
-            </form>
+          <p className="mt-3 text-xs font-medium text-slate-500">
+            {product.delivery.toLowerCase() === "pickup"
+              ? "Pickup available"
+              : "Standard shipping"}
+          </p>
 
+          <div className="mt-7 flex items-end gap-3">
+            <div className="flex-1">
+              <ProductPurchaseOptions
+                productId={product.id}
+                sizes={product.sizes}
+                inventory={product.inventory}
+              />
+            </div>
             <form
               action={async () => {
                 "use server";

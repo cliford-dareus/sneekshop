@@ -57,7 +57,7 @@ npm install
 cp .env.example .env
 ```
 
-Fill in `DATABASE_URL`, NextAuth secrets, Stripe keys, and UploadThing credentials. The MongoDB URL must include a database name in its path (for example, `/sneekshop` before any query parameters). For Atlas, use a database user created under Database Access (not your Atlas website login), include `authSource=admin`, and percent-encode any reserved characters in the username or password.
+Fill in `DATABASE_URL`, `NEXTAUTH_SECRET`, Google OAuth credentials, Stripe keys, and UploadThing credentials. Generate a strong NextAuth secret with `openssl rand -base64 32`. In Google Cloud Console, register `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI for local development and the matching HTTPS callback URL for production. Use HTTPS and a separate Google OAuth client for production. The MongoDB URL must include a database name in its path (for example, `/sneekshop` before any query parameters). For Atlas, use a database user created under Database Access (not your Atlas website login), include `authSource=admin`, and percent-encode any reserved characters in the username or password.
 
 ### 3. Database
 

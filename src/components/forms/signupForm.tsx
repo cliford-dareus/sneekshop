@@ -6,6 +6,7 @@ import Label from "../ui/label";
 import { useMutation } from "@tanstack/react-query";
 import { signup } from "@/libs/funtions/auth";
 import Button from "../ui/button";
+import axios from "axios";
 
 export type InputProps = {
   name: string;
@@ -17,20 +18,35 @@ const RegisterForm = () => {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<InputProps>();
 
   const mutation = useMutation({
     mutationFn: (formdata: InputProps) => signup(formdata),
-    onError: (err) => {
-      console.log("Invalid", err);
+    onSuccess: () => {
+      reset();
     },
   });
+
+  const getErrorMessage = () => {
+    if (axios.isAxiosError<{ error?: string }>(mutation.error)) {
+      return (
+        mutation.error.response?.data?.error ??
+        "Unable to create your account. Please try again."
+      );
+    }
+    return "Unable to create your account. Please try again.";
+  };
 
   return (
     <form
       onSubmit={handleSubmit((formdata: InputProps) =>
-        mutation.mutate(formdata)
+        mutation.mutate({
+          ...formdata,
+          name: formdata.name.trim(),
+          email: formdata.email.trim(),
+        })
       )}
       className="flex flex-col gap-3.5"
     >
@@ -42,7 +58,13 @@ const RegisterForm = () => {
           placeholder="John Doe"
           name="name"
           errors={errors}
+          registerOptions={{ required: "Please enter your name." }}
         />
+        {errors.name?.message && (
+          <p className="mt-1 text-xs text-red-600" role="alert">
+            {errors.name.message}
+          </p>
+        )}
       </div>
 
       <div className="w-full flex flex-col">
@@ -53,7 +75,19 @@ const RegisterForm = () => {
           placeholder="you@example.com"
           name="email"
           errors={errors}
+          registerOptions={{
+            required: "Please enter your email address.",
+            pattern: {
+              value: /^\S+@\S+\.\S+$/,
+              message: "Please enter a valid email address.",
+            },
+          }}
         />
+        {errors.email?.message && (
+          <p className="mt-1 text-xs text-red-600" role="alert">
+            {errors.email.message}
+          </p>
+        )}
       </div>
 
       <div className="w-full flex flex-col">
@@ -64,8 +98,25 @@ const RegisterForm = () => {
           placeholder="••••••••"
           name="password"
           errors={errors}
+          registerOptions={{ required: "Please enter a password." }}
         />
+        {errors.password?.message && (
+          <p className="mt-1 text-xs text-red-600" role="alert">
+            {errors.password.message}
+          </p>
+        )}
       </div>
+
+      {mutation.isError && (
+        <p className="text-sm text-red-600" role="alert">
+          {getErrorMessage()}
+        </p>
+      )}
+      {mutation.isSuccess && (
+        <p className="text-sm text-green-700" role="status">
+          Account created successfully. You can now sign in.
+        </p>
+      )}
 
       <Button
         type="submit"

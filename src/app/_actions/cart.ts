@@ -16,7 +16,8 @@ function parseCartItems(raw: unknown): CartItems[] {
                 typeof item === "object" &&
                 typeof item.id === "string" &&
                 typeof item.quantity === "number" &&
-                item.quantity > 0
+                item.quantity > 0 &&
+                (item.size === undefined || typeof item.size === "string")
         );
     } catch {
         return [];
@@ -35,7 +36,7 @@ export const addToCart = async (item: CartItems) => {
     // Basic product + inventory check
     const product = await prisma.product.findUnique({
         where: { id: item.id },
-        select: { id: true, inventory: true },
+        select: { id: true, inventory: true, sizes: true },
     });
 
     if (!product) {
@@ -44,6 +45,17 @@ export const addToCart = async (item: CartItems) => {
 
     if (product.inventory < item.quantity) {
         throw new Error("Not enough inventory");
+    }
+
+    if (product.sizes.length > 0) {
+        if (
+            !item.size ||
+            !product.sizes.includes(item.size as (typeof product.sizes)[number])
+        ) {
+            throw new Error("Choose a valid product size");
+        }
+    } else if (item.size) {
+        throw new Error("This product does not have size options");
     }
 
     const cookieStore = await cookies();
@@ -65,8 +77,12 @@ export const addToCart = async (item: CartItems) => {
         }
 
         const items = parseCartItems(existingCart.items);
-        const existing = items.find((i) => i.id === item.id);
-        const others = items.filter((i) => i.id !== item.id);
+        const existing = items.find(
+            (i) => i.id === item.id && i.size === item.size
+        );
+        const others = items.filter(
+            (i) => i.id !== item.id || i.size !== item.size
+        );
 
         const newQuantity = existing
             ? existing.quantity + item.quantity
@@ -81,7 +97,7 @@ export const addToCart = async (item: CartItems) => {
             data: {
                 items: JSON.stringify([
                     ...others,
-                    { id: item.id, quantity: newQuantity },
+                    { ...item, quantity: newQuantity },
                 ]),
             },
         });
@@ -152,6 +168,7 @@ export const getCartLineItems = async (sellerId: string) => {
             inventory: true,
             images: true,
             sellerId: true,
+            delivery: true,
             seller: {
                 select: {
                     payment: true,
@@ -164,14 +181,15 @@ export const getCartLineItems = async (sellerId: string) => {
         },
     });
 
-    return products.map((product) => {
-        const quantity =
-            cartItems.find((item) => item.id === product.id)?.quantity ?? 0;
-        return {
-            ...product,
-            quantity,
-        };
-    });
+    return products.flatMap((product) =>
+        cartItems
+            .filter((item) => item.id === product.id)
+            .map((item) => ({
+                ...product,
+                quantity: item.quantity,
+                size: item.size,
+            }))
+    );
 };
 
 export type ProductWithQuantityAndSeller = Awaited<
@@ -193,7 +211,9 @@ export const updateCartItem = async (item: CartItems) => {
     if (!cart) return;
 
     const items = parseCartItems(cart.items);
-    const others = items.filter((i) => i.id !== item.id);
+    const others = items.filter(
+        (i) => i.id !== item.id || i.size !== item.size
+    );
 
     if (item.quantity > 0) {
         // Optional: re-check inventory
@@ -208,7 +228,7 @@ export const updateCartItem = async (item: CartItems) => {
         await prisma.carts.update({
             where: { id: cartId },
             data: {
-                items: JSON.stringify([...others, { id: item.id, quantity: item.quantity }]),
+                items: JSON.stringify([...others, { ...item }]),
             },
         });
     } else {

@@ -18,6 +18,7 @@ export type CardProductItem = {
   rating?: number;
   spotlight?: boolean;
   images: Prisma.JsonValue;
+  sizes?: string[];
 };
 
 type Props = {
@@ -59,6 +60,10 @@ const Cards = ({ className, item }: Props) => {
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (item.sizes?.length) {
+      router.push(`/products/${item.id}`);
+      return;
+    }
     startTransition(async () => {
       try {
         await addToCart({ id: item.id, quantity: 1 });
@@ -139,7 +144,13 @@ const Cards = ({ className, item }: Props) => {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/75 bg-white/15 hover:bg-white hover:text-[#5B4EF5] text-white text-sm font-semibold tabular-nums backdrop-blur-sm transition-colors"
           >
             {added ? <Check size={15} /> : <ShoppingBasket size={15} />}
-            <span>{added ? "Added" : `$${item.price.toFixed(2)}`}</span>
+            <span>
+              {added
+                ? "Added"
+                : item.sizes?.length
+                  ? "Choose size"
+                  : `$${item.price.toFixed(2)}`}
+            </span>
           </button>
         </div>
       </div>
@@ -217,7 +228,13 @@ const Cards = ({ className, item }: Props) => {
             )}
           >
             {added ? <Check size={14} /> : <ShoppingBasket size={14} />}
-            <span>{added ? "Added" : `$${item.price.toFixed(2)}`}</span>
+            <span>
+              {added
+                ? "Added"
+                : item.sizes?.length
+                  ? "Choose size"
+                  : `$${item.price.toFixed(2)}`}
+            </span>
           </button>
         </div>
       </div>

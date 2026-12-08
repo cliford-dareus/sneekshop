@@ -192,6 +192,7 @@ const createMockPrisma = (): PrismaClient => {
           category: opts.data?.category ?? "CLOTHING",
           subCategory: opts.data?.subCategory ?? "tops",
           tags: opts.data?.tags ?? ["NEW"],
+          sizes: opts.data?.sizes ?? [],
           sellerId: opts.data?.sellerId ?? "seller-stride-lab",
           collectionIds: [],
           seller: {

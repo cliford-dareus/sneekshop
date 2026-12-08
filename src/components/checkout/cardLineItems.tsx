@@ -5,7 +5,7 @@ import { updateCartItem } from "@/app/_actions/cart";
 import { useRouter } from "next/navigation";
 
 type Props = {
-  cartItems: { id: string; quantity: number }[];
+  cartItems: { id: string; quantity: number; size?: string }[];
   products: Partial<Product>[];
 };
 
@@ -14,10 +14,11 @@ const CartLineItems = ({ cartItems, products }: Props) => {
 
   return (
     <div className="space-y-2.5">
-      {products.map((product, i) => {
-        const currentProductInCart = cartItems?.find(
-          (item) => item.id === product.id
-        ) as { id: string; quantity: number } | undefined;
+      {cartItems.map((currentProductInCart) => {
+        const product = products.find(
+          (item) => item.id === currentProductInCart.id
+        );
+        if (!product) return null;
 
         let url = "";
         try {
@@ -30,12 +31,12 @@ const CartLineItems = ({ cartItems, products }: Props) => {
           url = "";
         }
 
-        const qty = currentProductInCart?.quantity ?? 1;
+        const qty = currentProductInCart.quantity;
 
         return (
           <div
             className="bg-white rounded-xl relative border border-slate-200/80 p-3 shadow-[0_1px_4px_rgba(15,23,42,0.03)]"
-            key={product.id || i}
+            key={`${product.id}-${currentProductInCart.size ?? "one-size"}`}
           >
             <button
               type="button"
@@ -46,6 +47,7 @@ const CartLineItems = ({ cartItems, products }: Props) => {
                 await updateCartItem({
                   id: currentProductInCart.id,
                   quantity: 0,
+                  size: currentProductInCart.size,
                 });
                 router.refresh();
               }}
@@ -72,6 +74,7 @@ const CartLineItems = ({ cartItems, products }: Props) => {
                   </p>
                   <p className="text-xs text-slate-400 capitalize mt-0.5">
                     {product.category?.toLowerCase()}
+                    {currentProductInCart.size && ` · Size ${currentProductInCart.size}`}
                   </p>
                 </div>
 
@@ -90,6 +93,7 @@ const CartLineItems = ({ cartItems, products }: Props) => {
                         await updateCartItem({
                           id: currentProductInCart.id,
                           quantity: qty - 1,
+                          size: currentProductInCart.size,
                         });
                         router.refresh();
                       }}
@@ -108,6 +112,7 @@ const CartLineItems = ({ cartItems, products }: Props) => {
                         await updateCartItem({
                           id: currentProductInCart.id,
                           quantity: qty + 1,
+                          size: currentProductInCart.size,
                         });
                         router.refresh();
                       }}

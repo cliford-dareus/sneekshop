@@ -8,6 +8,7 @@ export interface MockProduct {
   brand: string;
   rating: number;
   delivery: "standard" | "pickup";
+  sizes?: string[];
   spotlight?: boolean;
   images: string;
   inventory: number;

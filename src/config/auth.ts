@@ -30,10 +30,16 @@ export const authOptions: NextAuthOptions = {
     ? { adapter: PrismaAdapter(prisma) as NextAuthOptions["adapter"] }
     : {}),
   providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-    }),
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? [
+          GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            checks: ["pkce", "state"],
+            allowDangerousEmailAccountLinking: false,
+          }),
+        ]
+      : []),
     CredentialsProvider({
       name: "credentials",
       credentials: {
@@ -71,8 +77,19 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: "jwt",
+    maxAge: 7 * 24 * 60 * 60,
   },
   callbacks: {
+    async signIn({ account, profile }) {
+      if (account?.provider === "google") {
+        return (
+          profile !== undefined &&
+          "email_verified" in profile &&
+          profile.email_verified === true
+        );
+      }
+      return true;
+    },
     async session({ session, token }) {
       if (session.user && token.sub) {
         (session as NextAuthSession).user.id = token.sub;
@@ -80,5 +97,6 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
   },
-  secret: process.env.NEXTAUTH_SECRET || "dev-secret-change-in-production",
+  useSecureCookies: process.env.NODE_ENV === "production",
+  secret: process.env.NEXTAUTH_SECRET,
 };

@@ -2,23 +2,23 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-    provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-    provider = "mongodb"
-    url      = env("DATABASE_URL")
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-    id             String    @id @default(auto()) @map("_id") @db.ObjectId
-    name           String?
-    email          String?   @unique
-    emailVerified  DateTime?
-    image          String?
-    hashedPassword String?
-    createdAt      DateTime  @default(now())
-    updatedAt      DateTime  @updatedAt
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  name           String?
+  email          String?   @unique
+  emailVerified  DateTime?
+  image          String?
+  hashedPassword String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   product      Product[]
   accounts     Account[]
@@ -30,96 +30,98 @@ model User {
 }
 
 model Account {
-    id                String  @id @default(auto()) @map("_id") @db.ObjectId
-    userId            String  @db.ObjectId
-    type              String
-    provider          String
-    providerAccountId String
-    refresh_token     String? @db.String
-    access_token      String? @db.String
-    expires_at        Int?
-    token_type        String?
-    scope             String?
-    id_token          String? @db.String
-    session_state     String?
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String  @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.String
+  access_token      String? @db.String
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.String
+  session_state     String?
 
-    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-    @@unique([provider, providerAccountId])
+  @@unique([provider, providerAccountId])
 }
 
 model User_subscription {
-    id           String   @id @default(auto()) @map("_id") @db.ObjectId
-    created_at   DateTime @default(now())
-    updated_at   DateTime @updatedAt
-    user         User     @relation(fields: [userId], references: [id])
-    userId       String   @unique @db.ObjectId
-    store_active Boolean  @default(false)
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id])
+  userId       String   @unique @db.ObjectId
+  store_active Boolean  @default(false)
 
-    stripeAccountId        String?   @map(name: "stripe_account_id")
-    stripeCustomerId       String?   @unique @map(name: "stripe_customer_id")
-    stripeSubscriptionId   String?   @unique @map(name: "stripe_subscription_id")
-    stripePriceId          String?   @map(name: "stripe_price_id")
-    stripeCurrentPeriodEnd DateTime? @map(name: "stripe_current_period_end")
+  stripeAccountId        String?   @map(name: "stripe_account_id")
+  stripeCustomerId       String?   @unique @map(name: "stripe_customer_id")
+  stripeSubscriptionId   String?   @unique @map(name: "stripe_subscription_id")
+  stripePriceId          String?   @map(name: "stripe_price_id")
+  stripeCurrentPeriodEnd DateTime? @map(name: "stripe_current_period_end")
 }
 
 model User_payment {
-    id         String   @id @default(auto()) @map("_id") @db.ObjectId
-    created_at DateTime @default(now())
-    updated_at DateTime @updatedAt
-    user       User     @relation(fields: [userId], references: [id])
-    userId     String   @unique @db.ObjectId
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id])
+  userId     String   @unique @db.ObjectId
 
-    stripeAccountId        String?  @map(name: "stripe_account_id")
-    stripeAccountCreatedAt Int?     @map(name: "stripe_account_created_at")
-    stripeAccountExpiresAt Int?     @map(name: "stripe_account_expires_at")
-    detailsSubmitted       Boolean?
+  stripeAccountId        String?  @map(name: "stripe_account_id")
+  stripeAccountCreatedAt Int?     @map(name: "stripe_account_created_at")
+  stripeAccountExpiresAt Int?     @map(name: "stripe_account_expires_at")
+  detailsSubmitted       Boolean?
 }
 
 model Product {
-    id          String   @id @default(auto()) @map("_id") @db.ObjectId
-    title       String
-    price       Int
-    images      Json
-    inventory   Int
-    description String
-    category    Category @default(CLOTHING)
-    subCategory String
-    tags        String[]
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  price       Int
+  images      Json
+  inventory   Int
+  description String
+  category    Category       @default(CLOTHING)
+  subCategory String
+  tags        String[]
+  sizes       Size[]         @default([])
+  delivery    DeliveryOption @default(STANDARD)
 
-    seller   User   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
-    sellerId String @db.ObjectId
+  seller   User   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  sellerId String @db.ObjectId
 
-    collectionIds String[]     @db.ObjectId
-    collections   Collection[] @relation(fields: [collectionIds], references: [id])
+  collectionIds String[]     @db.ObjectId
+  collections   Collection[] @relation(fields: [collectionIds], references: [id])
 
   reviews       Review[]
   wishlistItems WishlistItem[]
 
-  created_at         DateTime? @default(now())
-  updated_at         DateTime? @updatedAt
+  created_at DateTime? @default(now())
+  updated_at DateTime? @updatedAt
 }
 
 model Collection {
-    id       String @id @default(auto()) @map("_id") @db.ObjectId
-    name     String @unique
-    sellerId String @db.ObjectId
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  name     String @unique
+  sellerId String @db.ObjectId
 
-    productIds String[]  @db.ObjectId
-    products   Product[] @relation(fields: [productIds], references: [id])
+  productIds String[]  @db.ObjectId
+  products   Product[] @relation(fields: [productIds], references: [id])
 
-    created_at DateTime @default(now())
-    updated_at DateTime @updatedAt
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 }
 
 model Carts {
-    id                 String   @id @default(auto()) @map("_id") @db.ObjectId
-    clientstripesecret String?
-    checkoutsessionId  String?
-    paymentIntentId    String?  @unique
-    items              Json
-    created_at         DateTime @default(now())
-    updated_at         DateTime @updatedAt
+  id                 String   @id @default(auto()) @map("_id") @db.ObjectId
+  clientstripesecret String?
+  checkoutsessionId  String?
+  paymentIntentId    String?  @unique
+  items              Json
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
 }
 
 model Order {
@@ -136,16 +138,16 @@ model Order {
 
   user User @relation(fields: [userId], references: [id])
 
-    created_at DateTime @default(now())
-    updated_at DateTime @updatedAt
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 }
 
 model Review {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
   rating    Int
   comment   String?
-  productId String   @db.ObjectId
-  userId    String   @db.ObjectId
+  productId String  @db.ObjectId
+  userId    String  @db.ObjectId
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -170,18 +172,23 @@ model WishlistItem {
 }
 
 enum Category {
-    CLOTHING
-    SHOES
-    ACCESSORIES
+  CLOTHING
+  SHOES
+  ACCESSORIES
 }
 
 enum Size {
-    XXS
-    XS
-    S
-    M
-    L
-    XL
-    XXL
-    XXX
+  XXS
+  XS
+  S
+  M
+  L
+  XL
+  XXL
+  XXXL
+}
+
+enum DeliveryOption {
+  STANDARD
+  PICKUP
 }

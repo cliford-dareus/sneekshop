@@ -8,7 +8,7 @@ import classNames from "classnames";
 
 export interface MarketplaceProduct extends CardProductItem {
   subCategory?: string;
-  delivery?: "standard" | "pickup";
+  delivery?: string;
 }
 
 type Props = {
@@ -96,7 +96,7 @@ const MarketplaceBrowser = ({
 
       if (
         deliveryOption !== "all" &&
-        (item.delivery ?? "standard") !== deliveryOption
+        (item.delivery ?? "STANDARD").toLowerCase() !== deliveryOption
       ) {
         return false;
       }

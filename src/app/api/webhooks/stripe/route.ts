@@ -85,6 +85,8 @@ export async function POST(req: Request) {
         productId: string;
         price: number;
         quantity: number;
+        size?: string;
+        delivery?: string;
       }[];
 
       const pasreItems = JSON.parse(items as unknown as string);

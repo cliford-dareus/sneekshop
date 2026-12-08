@@ -306,6 +306,8 @@ export const createPaymentIntent = async (item: {
             productId: lineItem.id,
             price: Number(lineItem.price),
             quantity: lineItem.quantity,
+            size: lineItem.size,
+            delivery: lineItem.delivery,
         }));
 
     const metadata = {
